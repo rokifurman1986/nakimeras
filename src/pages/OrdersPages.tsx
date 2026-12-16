@@ -3,7 +3,16 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { SELLER } from './LegalPage';
 import { upnString, upnQrSvg } from '../lib/upn';
-import { prenesiRacun } from '../lib/racun';
+import { prenesiRacun, racunBase64 } from '../lib/racun';
+
+async function posljiRacun(o: any): Promise<string> {
+  try {
+    const pdf = await racunBase64(o);
+    const { data, error } = await supabase.functions.invoke('poslji-racun', { body: { id: o.id, pdf } });
+    if (error) { let m = error.message; try { m = (await (error as any).context.json()).error || m; } catch { } return 'Računa ni bilo mogoče poslati: ' + m; }
+    return 'Račun je poslan kupcu na ' + data.to + '.';
+  } catch (e: any) { return 'Računa ni bilo mogoče poslati: ' + (e?.message || e); }
+}
 
 export const STATUS: Record<string, [string, string]> = {
   novo: ['Prejeto', 'bg-amber-100 text-amber-800'],
@@ -48,8 +57,9 @@ function OrderCard({ o, admin, onChange }: { o: any; admin?: boolean; onChange?:
       const { data, error } = await supabase.rpc('izdaj_racun', { p_id: o.id });
       setBusy(false);
       if (error) { alert('Napaka: ' + error.message); return; }
+      const msg = await posljiRacun(data);
       onChange?.();
-      try { await prenesiRacun(data); } catch { }
+      alert(msg);
       return;
     }
     const { error } = await supabase.from('narocila').update({ status }).eq('id', o.id);
@@ -83,6 +93,8 @@ function OrderCard({ o, admin, onChange }: { o: any; admin?: boolean; onChange?:
           </div>
           {o.nacin_placila === 'nakazilo' && o.status === 'novo' && !admin && <PaymentInfo o={o} />}
           {o.racun_st && <button onClick={() => prenesiRacun(o)} className="bg-brand-olive text-white px-5 py-2.5 rounded-full text-sm font-medium">Prenesi račun {o.racun_st} (PDF)</button>}
+          {admin && o.racun_st && <button disabled={busy} onClick={async () => { if (!confirm(`Pošljem račun ${o.racun_st} na ${o.email}?`)) return; setBusy(true); const m = await posljiRacun(o); setBusy(false); alert(m); onChange?.(); }} className="border border-brand-olive text-brand-olive px-5 py-2.5 rounded-full text-sm font-medium">{o.racun_poslan ? 'Pošlji račun znova' : 'Pošlji račun kupcu'}</button>}
+          {admin && o.racun_poslan && <span className="text-xs text-gray-500 self-center">Račun poslan {new Date(o.racun_poslan).toLocaleString('sl-SI')}</span>}
           {admin && o.nacin_placila === 'nakazilo' && <p className="text-gray-500">Referenca za plačilo: <b className="font-mono">{o.referenca}</b></p>}
           {admin && (
             <div className="flex flex-wrap gap-2">
