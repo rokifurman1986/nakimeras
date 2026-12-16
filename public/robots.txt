@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /moja-narocila
+
+Sitemap: https://nakimeras.com/sitemap.xml

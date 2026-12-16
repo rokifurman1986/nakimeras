@@ -14,6 +14,7 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
   const product = products.find(p => p.id === Number(id));
   const variants: any[] = product?.variants || [];
   const [vid, setVid] = useState<number | null>(null);
+  useEffect(() => { if (product) document.title = `${product.name} – Nakimera's`; return () => { document.title = "Nakimera's – hrana za pse, mačke in male živali | spletna trgovina"; }; }, [product?.id]);
   useEffect(() => { const first = variants.find(v => !v.razprodano) || variants[0]; setVid(first ? first.id : null); }, [product?.id, variants.length]);
   const v = variants.find(x => x.id === vid);
   const shown = v ? { ...product, ckey: `${product.id}-${v.id}`, variant_id: v.id, velikost: v.velikost, price: v.price, teza_kg: v.teza_kg, sifra: v.sifra, image_url: v.image_url || product.image_url, name: `${product.name} – ${v.velikost}` } : product;
