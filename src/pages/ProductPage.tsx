@@ -91,7 +91,7 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
           <div className="mt-8 border-t border-gray-100 pt-8 space-y-4">
             <div className="flex gap-4 text-sm text-gray-600">
               <span className="font-bold w-32">Kategorija:</span>
-              <span>{product.category}</span>
+              <span>{({dog:'Psi',cat:'Mačke',small_animal:'Male živali',bird:'Ptice',reptile:'Teraristika',fish:'Akvaristika'} as any)[product.category] || product.category}</span>
             </div>
             {product.subcategory && (
               <div className="flex gap-4 text-sm text-gray-600">
@@ -99,10 +99,10 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
                 <span>{product.subcategory}</span>
               </div>
             )}
-            {product.sifra && (
+            {shown.sifra && (
               <div className="flex gap-4 text-sm text-gray-600">
                 <span className="font-bold w-32">Šifra:</span>
-                <span>{product.sifra}</span>
+                <span>{shown.sifra}</span>
               </div>
             )}
             <div className="flex gap-4 text-sm text-gray-600">
