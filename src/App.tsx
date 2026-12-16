@@ -31,6 +31,7 @@ const BRANDS = [
 export default function App() {
   const [activeMenu, setActiveMenu] = useState<boolean>(false);
   const [openCat, setOpenCat] = useState<string | null>(null);
+  const [openNd, setOpenNd] = useState(false);
   const [showCallForm, setShowCallForm] = useState<boolean>(false);
   const [showDeliveryModal, setShowDeliveryModal] = useState<boolean>(false);
   const [showContactModal, setShowContactModal] = useState<boolean>(false);
@@ -445,17 +446,44 @@ export default function App() {
                   <div key={c[0]}>
                     <div className="flex items-center hover:bg-brand-beige">
                       <Link to={`/katalog/${c[0]}`} onClick={() => { setActiveMenu(false); setOpenCat(null); }} className="flex-1 px-6 py-2 hover:text-brand-olive font-medium transition-colors">{c[1]}</Link>
-                      <button type="button" aria-label={`Znamke – ${c[1]}`} aria-expanded={open} onClick={(e) => { e.preventDefault(); setOpenCat(open ? null : c[2]); }} className="px-4 py-2 text-brand-olive hover:text-brand-brown">
+                      <button type="button" aria-label={`Znamke – ${c[1]}`} aria-expanded={open} onClick={(e) => { e.preventDefault(); setOpenCat(open ? null : c[2]); setOpenNd(false); }} className="px-4 py-2 text-brand-olive hover:text-brand-brown">
                         <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
                     </div>
                     {open && (
                       <div className="max-h-72 overflow-y-auto bg-brand-light border-y border-brand-beige py-1">
-                        {brands.map(([b, n]: any) => (
-                          <Link key={b} to={`/katalog/${c[0]}?znamka=${encodeURIComponent(b)}`} onClick={() => { setActiveMenu(false); setOpenCat(null); }} className="flex justify-between gap-3 pl-9 pr-5 py-1.5 text-sm hover:text-brand-olive hover:bg-white">
-                            <span>{b}</span><span className="text-gray-400">{n}</span>
-                          </Link>
-                        ))}
+                        {(() => {
+                          const nd = brands.filter(([b]: any) => b.startsWith('N&D '));
+                          const rows: any[] = [];
+                          let ndDone = false;
+                          const close = () => { setActiveMenu(false); setOpenCat(null); setOpenNd(false); };
+                          brands.forEach(([b, n]: any) => {
+                            if (b.startsWith('N&D ')) {
+                              if (ndDone) return; ndDone = true;
+                              const tot = nd.reduce((a: number, x: any) => a + x[1], 0);
+                              rows.push(
+                                <div key="nd">
+                                  <div className="flex items-center hover:bg-white">
+                                    <Link to={`/katalog/${c[0]}?znamka=${encodeURIComponent('N&D')}`} onClick={close} className="flex-1 flex justify-between gap-3 pl-9 pr-1 py-1.5 text-sm font-semibold hover:text-brand-olive"><span>N&amp;D</span><span className="text-gray-400 font-normal">{tot}</span></Link>
+                                    <button type="button" aria-label="Linije N&D" aria-expanded={openNd} onClick={(e) => { e.preventDefault(); setOpenNd(!openNd); }} className="px-3 py-1.5 text-brand-olive"><ChevronDown size={15} className={`transition-transform ${openNd ? 'rotate-180' : ''}`} /></button>
+                                  </div>
+                                  {openNd && nd.map(([sb, sn]: any) => (
+                                    <Link key={sb} to={`/katalog/${c[0]}?znamka=${encodeURIComponent(sb)}`} onClick={close} className="flex justify-between gap-3 pl-14 pr-5 py-1 text-sm text-gray-600 hover:text-brand-olive hover:bg-white">
+                                      <span>{sb.slice(4)}</span><span className="text-gray-400">{sn}</span>
+                                    </Link>
+                                  ))}
+                                </div>
+                              );
+                              return;
+                            }
+                            rows.push(
+                              <Link key={b} to={`/katalog/${c[0]}?znamka=${encodeURIComponent(b)}`} onClick={close} className="flex justify-between gap-3 pl-9 pr-5 py-1.5 text-sm hover:text-brand-olive hover:bg-white">
+                                <span>{b}</span><span className="text-gray-400">{n}</span>
+                              </Link>
+                            );
+                          });
+                          return rows;
+                        })()}
                       </div>
                     )}
                   </div>

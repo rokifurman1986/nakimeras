@@ -13,6 +13,9 @@ interface CatalogPageProps {
   addToCart: (product: any) => void;
 }
 
+const ND = 'N&D';
+const brandOk = (pb: any, fb: string) => fb === 'all' || pb === fb || (fb === ND && typeof pb === 'string' && pb.startsWith(ND + ' '));
+
 export default function CatalogPage({ products, wishlistIds, toggleWishlist, addToCart }: CatalogPageProps) {
   const { category } = useParams<{ category: string }>();
   const [sp] = useSearchParams();
@@ -35,18 +38,23 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
 
   const gridProducts = products.filter(p => {
     if (filterAnimal !== 'all' && p.category !== filterAnimal) return false;
-    if (filterBrand !== 'all' && p.brand !== filterBrand) return false;
+    if (!brandOk(p.brand, filterBrand)) return false;
     if (filterSubcategory !== 'all' && p.subcategory !== filterSubcategory) return false;
     if (query && !String(p.name).toLowerCase().includes(query.toLowerCase())) return false;
     return true;
   });
 
   const animals = Object.keys(ANIMALS).filter(a => products.some(p => p.category === a));
-  const brands = Array.from(new Set(products.filter(p => filterAnimal === 'all' || p.category === filterAnimal).map(p => p.brand).filter(Boolean))).sort((a: any, b: any) => a.localeCompare(b, 'sl'));
+  const brands0 = Array.from(new Set(products.filter(p => filterAnimal === 'all' || p.category === filterAnimal).map(p => p.brand).filter(Boolean))).sort((a: any, b: any) => a.localeCompare(b, 'sl'));
+  const brands: any[] = [];
+  brands0.forEach((b: any) => {
+    if (b.startsWith(ND + ' ')) { if (!brands.includes(ND)) brands.push(ND); brands.push(b); }
+    else brands.push(b);
+  });
 
   const availableSubcategories = Array.from(new Set(products.filter(p => {
      if (filterAnimal !== 'all' && p.category !== filterAnimal) return false;
-     if (filterBrand !== 'all' && p.brand !== filterBrand) return false;
+     if (!brandOk(p.brand, filterBrand)) return false;
      return !!p.subcategory;
   }).map(p => p.subcategory))).sort();
 
@@ -98,9 +106,9 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
                   <button 
                     key={brand}
                     onClick={() => setFilterBrand(brand)}
-                    className={`text-left px-4 py-2 rounded-xl text-sm font-medium transition-colors ${filterBrand === brand ? 'bg-brand-olive text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}
+                    className={`text-left px-4 py-2 rounded-xl text-sm font-medium transition-colors ${String(brand).startsWith(ND + ' ') ? 'ml-5' : ''} ${filterBrand === brand ? 'bg-brand-olive text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}
                   >
-                    {brand === 'all' ? 'Vse znamke' : brand}
+                    {brand === 'all' ? 'Vse znamke' : brand === ND ? 'N&D (vse linije)' : String(brand).startsWith(ND + ' ') ? '↳ ' + brand.slice(4) : brand}
                   </button>
                 ))}
               </div>
@@ -121,7 +129,7 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
                   Vse ({gridProducts.length})
                 </button>
                 {availableSubcategories.map(sub => {
-                  const count = products.filter(p => p.subcategory === sub && (filterAnimal === 'all' || p.category === filterAnimal) && (filterBrand === 'all' || p.brand === filterBrand)).length;
+                  const count = products.filter(p => p.subcategory === sub && (filterAnimal === 'all' || p.category === filterAnimal) && brandOk(p.brand, filterBrand)).length;
                   return (
                     <button 
                       key={sub}
