@@ -10,6 +10,13 @@ import { supabase } from './lib/supabase';
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import ProductPage from './pages/ProductPage';
+import LegalPage, { SELLER } from './pages/LegalPage';
+
+const CONSENT_TEXT = "Želim prejemati e-novice Nakimera's o novostih, akcijah in ponudbah. Odjava je mogoča kadar koli.";
+async function subscribe(email: string, ime?: string) {
+  const { data, error } = await supabase.rpc('prijava_novice', { p_email: email, p_ime: ime || '', p_vir: 'nakimeras', p_soglasje: CONSENT_TEXT + ' (' + location.pathname + ')' });
+  return !error && data === true;
+}
 
 const BRANDS = [
   { name: 'Royal Canin', logo: 'https://images.unsplash.com/photo-1516589178581-6cd72166946e?auto=format&fit=crop&q=80&w=150&h=80' },
@@ -25,6 +32,12 @@ export default function App() {
   const [showDeliveryModal, setShowDeliveryModal] = useState<boolean>(false);
   const [showContactModal, setShowContactModal] = useState<boolean>(false);
   const [showClubModal, setShowClubModal] = useState<boolean>(false);
+  const [newsOptIn, setNewsOptIn] = useState(false);
+  const [termsOk, setTermsOk] = useState(false);
+  const [clubDone, setClubDone] = useState(false);
+  const [footEmail, setFootEmail] = useState('');
+  const [footOk, setFootOk] = useState(false);
+  const [footState, setFootState] = useState<'' | 'ok' | 'err' | 'busy'>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -224,6 +237,7 @@ export default function App() {
       telefon: checkoutData.telefon,
       dostava: `${checkoutData.ulica}, ${checkoutData.postnaSt} ${checkoutData.mesto}`,
       nacinPlacila: checkoutData.nacinPlacila,
+      eNovice: newsOptIn ? 'DA' : 'ne',
       znesekIzdelkov: cartTotalPrice.toFixed(2) + " €",
       dostavaStrosek: cartShippingCost.toFixed(2) + " €",
       dodatekPovzetje: cartCodFee.toFixed(2) + " €",
@@ -242,6 +256,7 @@ export default function App() {
       });
       const data = await res.json();
       if (data.success) {
+        if (newsOptIn) await subscribe(checkoutData.email, checkoutData.imePriimek);
         alert("Hvala za vaše naročilo! Uspešno smo ga prejeli.");
         setCart([]);
         setIsCheckoutOpen(false);
@@ -399,11 +414,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Under Construction Banner */}
-      <div className="bg-amber-400 text-brand-brown py-3 px-4 text-center font-black text-2xl md:text-3xl uppercase tracking-widest shadow-md relative z-20">
-        SPLETNA STRAN JE V IZDELAVI
-      </div>
-
       {/* Main Navigation (White) */}
       <nav className="bg-white border-b border-gray-100 shadow-sm relative z-20">
         <div className="max-w-7xl mx-auto px-4 flex items-center gap-8">
@@ -468,8 +478,50 @@ export default function App() {
           <Route path="/katalog" element={<CatalogPage products={products} wishlistIds={wishlistIds} toggleWishlist={toggleWishlist} addToCart={addToCart} />} />
           <Route path="/katalog/:category" element={<CatalogPage products={products} wishlistIds={wishlistIds} toggleWishlist={toggleWishlist} addToCart={addToCart} />} />
           <Route path="/izdelek/:id" element={<ProductPage products={products} wishlistIds={wishlistIds} toggleWishlist={toggleWishlist} addToCart={addToCart} />} />
+          <Route path="/pogoji" element={<LegalPage kind="pogoji" />} />
+          <Route path="/zasebnost" element={<LegalPage kind="zasebnost" />} />
+          <Route path="/piskotki" element={<LegalPage kind="piskotki" />} />
         </Routes>
       </main>
+
+      <footer className="bg-brand-brown text-white/80 mt-16">
+        <div className="max-w-7xl mx-auto px-4 py-12 grid gap-10 md:grid-cols-3 text-sm">
+          <div>
+            <img src="/nakimeras-logo.png" alt="Nakimera's" className="w-24 h-24 object-contain bg-white rounded-2xl p-1 mb-4" />
+            <p className="leading-relaxed">{SELLER.name}<br />{SELLER.address}<br />{SELLER.phone} · <a href={`mailto:${SELLER.email}`} className="underline">{SELLER.email}</a></p>
+          </div>
+          <div>
+            <h4 className="text-white font-bold mb-3">Informacije</h4>
+            <ul className="space-y-2">
+              <li><Link to="/pogoji" className="hover:text-white">Splošni pogoji in odstop od pogodbe</Link></li>
+              <li><Link to="/zasebnost" className="hover:text-white">Politika zasebnosti</Link></li>
+              <li><Link to="/piskotki" className="hover:text-white">Piškotki</Link></li>
+              <li><button data-cc-open className="hover:text-white underline-offset-2">Nastavitve piškotkov</button></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setShowDeliveryModal(true); }} className="hover:text-white">Dostava in plačilo</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white font-bold mb-3">E-novice 🐾</h4>
+            <p className="mb-3">Novosti in akcije za vaše ljubljenčke na e-pošto.</p>
+            {footState === 'ok' ? (
+              <p className="bg-white/10 rounded-xl p-3 text-white">Hvala, prijava je uspela!</p>
+            ) : (
+              <form onSubmit={async (e) => { e.preventDefault(); setFootState('busy'); setFootState((await subscribe(footEmail)) ? 'ok' : 'err'); }}>
+                <div className="flex gap-2">
+                  <input type="email" required value={footEmail} onChange={e => setFootEmail(e.target.value)} placeholder="vaš e-naslov" className="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-white text-brand-brown focus:outline-none" />
+                  <button disabled={footState === 'busy'} className="bg-brand-orange text-white px-5 rounded-full font-bold hover:opacity-90 disabled:opacity-60">Prijava</button>
+                </div>
+                <label className="flex items-start gap-2 mt-3 text-xs cursor-pointer">
+                  <input type="checkbox" required checked={footOk} onChange={e => setFootOk(e.target.checked)} className="mt-0.5 accent-[#E8AA42]" />
+                  <span>{CONSENT_TEXT}</span>
+                </label>
+                {footState === 'err' && <p className="text-red-300 text-xs mt-2">Prijava ni uspela, poskusite znova.</p>}
+              </form>
+            )}
+          </div>
+        </div>
+        <div className="border-t border-white/10 text-center text-xs py-4 text-white/50">© {new Date().getFullYear()} Nakimera's · {SELLER.vat}</div>
+      </footer>
 
       {/* Shopping Cart Drawer */}
       {isCartOpen && (
@@ -646,27 +698,6 @@ export default function App() {
                       <div className="w-full">
                         <div className="font-bold text-brand-brown">Kartično plačilo (Kmalu)</div>
                         <p className="text-sm text-gray-500 mt-1 mb-4">Plačilo preko spleta.</p>
-                        
-                        {checkoutData.nacinPlacila === 'kartica' && (
-                          <div className="grid grid-cols-2 gap-4 mt-4 opacity-50 pointer-events-none">
-                            <div className="col-span-2 space-y-1">
-                              <label className="text-xs font-medium">Številka kartice</label>
-                              <input type="text" placeholder="0000 0000 0000 0000" className="w-full px-3 py-2 rounded-lg border bg-white" />
-                            </div>
-                            <div className="col-span-2 space-y-1">
-                              <label className="text-xs font-medium">Ime na kartici</label>
-                              <input type="text" placeholder="Ime Priimek" className="w-full px-3 py-2 rounded-lg border bg-white" />
-                            </div>
-                            <div className="space-y-1">
-                              <label className="text-xs font-medium">Datum</label>
-                              <input type="text" placeholder="MM/YY" className="w-full px-3 py-2 rounded-lg border bg-white" />
-                            </div>
-                            <div className="space-y-1">
-                              <label className="text-xs font-medium">CVV</label>
-                              <input type="text" placeholder="123" className="w-full px-3 py-2 rounded-lg border bg-white" />
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </label>
                   </div>
@@ -736,6 +767,17 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+                  </div>
+
+                  <div className="space-y-3 border-t pt-6">
+                    <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
+                      <input type="checkbox" required checked={termsOk} onChange={e => setTermsOk(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#8154A8]" />
+                      <span>Prebral/-a sem in se strinjam s <Link to="/pogoji" target="_blank" className="text-brand-olive underline">splošnimi pogoji</Link> in <Link to="/zasebnost" target="_blank" className="text-brand-olive underline">politiko zasebnosti</Link>. *</span>
+                    </label>
+                    <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
+                      <input type="checkbox" checked={newsOptIn} onChange={e => setNewsOptIn(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#8154A8]" />
+                      <span>{CONSENT_TEXT} (neobvezno)</span>
+                    </label>
                   </div>
 
                   <div className="flex justify-between mt-8">
@@ -977,19 +1019,32 @@ export default function App() {
               </ul>
             </div>
             
-            <form onSubmit={(e) => {
+            {clubDone ? (
+              <div className="text-center bg-brand-olive/10 text-brand-brown rounded-2xl p-6 font-medium">Hvala, prijava je uspela! 🐾<br/><span className="text-sm font-normal text-gray-600">Novice vam bomo pošiljali na vaš e-naslov.</span></div>
+            ) : (
+            <form onSubmit={async (e) => {
               e.preventDefault();
-              alert("Hvala! Kmalu vas bomo kontaktirali.");
-              setShowClubModal(false);
+              const f = new FormData(e.currentTarget);
+              const ok = await subscribe(String(f.get('email')), String(f.get('ime') || ''));
+              if (ok) setClubDone(true); else alert('Prijava ni uspela. Preverite e-naslov in poskusite znova.');
             }}>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Vaš e-naslov</label>
-                <input required type="email" placeholder="vnesite@email.com" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange bg-white transition-all" />
+              <div className="mb-3">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Ime (neobvezno)</label>
+                <input name="ime" type="text" placeholder="Vaše ime" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange bg-white transition-all" />
               </div>
+              <div className="mb-3">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Vaš e-naslov</label>
+                <input name="email" required type="email" placeholder="vnesite@email.com" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange bg-white transition-all" />
+              </div>
+              <label className="flex items-start gap-3 text-xs text-gray-600 mb-4 cursor-pointer">
+                <input type="checkbox" required className="mt-0.5 w-4 h-4 accent-[#E8AA42]" />
+                <span>{CONSENT_TEXT} Več v <Link to="/zasebnost" onClick={() => setShowClubModal(false)} className="underline">politiki zasebnosti</Link>.</span>
+              </label>
               <button type="submit" className="w-full bg-brand-orange text-white py-3 rounded-xl font-bold text-lg hover:bg-opacity-90 shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
                 Postani član <Heart size={18} />
               </button>
             </form>
+            )}
           </div>
         </div>
       )}
