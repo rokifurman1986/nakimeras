@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Heart, ShoppingCart, ArrowLeft } from 'lucide-react';
 
@@ -12,6 +12,11 @@ interface ProductPageProps {
 export default function ProductPage({ products, wishlistIds, toggleWishlist, addToCart }: ProductPageProps) {
   const { id } = useParams<{ id: string }>();
   const product = products.find(p => p.id === Number(id));
+  const variants: any[] = product?.variants || [];
+  const [vid, setVid] = useState<number | null>(null);
+  useEffect(() => { const first = variants.find(v => !v.razprodano) || variants[0]; setVid(first ? first.id : null); }, [product?.id, variants.length]);
+  const v = variants.find(x => x.id === vid);
+  const shown = v ? { ...product, ckey: `${product.id}-${v.id}`, variant_id: v.id, velikost: v.velikost, price: v.price, teza_kg: v.teza_kg, sifra: v.sifra, image_url: v.image_url || product.image_url, name: `${product.name} – ${v.velikost}` } : product;
 
   if (!product) {
     return (
@@ -40,7 +45,7 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
           </button>
           
           <img 
-            src={product.image_url || "/nakimeras-logo.png"} 
+            src={shown?.image_url || "/nakimeras-logo.png"} 
             alt={product.name} 
             className="w-full max-w-[500px] h-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
           />
@@ -55,12 +60,27 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
             <h1 className="text-3xl md:text-5xl font-bold text-brand-brown leading-tight mb-4">{product.name}</h1>
             <p className="text-base text-gray-500 mb-8 leading-relaxed whitespace-pre-line max-h-[50vh] overflow-y-auto">{product.description}</p>
             
+            {variants.length > 0 && (
+              <div className="mb-6">
+                <div className="text-sm font-bold text-brand-brown mb-2">Izberite pakiranje:</div>
+                <div className="flex flex-wrap gap-2">
+                  {variants.map(x => (
+                    <button key={x.id} type="button" disabled={x.razprodano} onClick={() => setVid(x.id)}
+                      className={`px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${vid === x.id ? 'bg-brand-olive text-white border-brand-olive' : 'bg-white text-brand-brown border-brand-beige hover:border-brand-olive'} disabled:opacity-40 disabled:line-through`}>
+                      {x.velikost} <span className={vid === x.id ? 'text-white/80' : 'text-gray-500'}>· {Number(x.price).toFixed(2)} €</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="flex items-end gap-4 mb-10">
-              <span className="text-5xl font-black text-brand-orange">{Number(product.price).toFixed(2)} €</span>
+              <span className="text-5xl font-black text-brand-orange">{Number(shown.price).toFixed(2)} €</span>
+              {v && <span className="text-gray-500 mb-2">{v.velikost}</span>}
             </div>
 
             <button 
-              onClick={() => addToCart(product)}
+              disabled={!!v && v.razprodano}
+              onClick={() => addToCart(shown)}
               className="w-full md:w-auto bg-brand-olive text-white px-10 py-4 rounded-full text-lg font-bold shadow-lg hover:shadow-xl hover:bg-brand-brown transition-all flex items-center justify-center gap-3 transform hover:-translate-y-1"
             >
               <ShoppingCart size={24} />

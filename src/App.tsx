@@ -93,11 +93,12 @@ export default function App() {
   const fetchProducts = async () => {
     const all: any[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await supabase.from('products').select('*').order('name', { ascending: true }).range(from, from + 999);
+      const { data, error } = await supabase.from('products').select('*, product_variants(*)').order('name', { ascending: true }).range(from, from + 999);
       if (error || !data) break;
       all.push(...data);
       if (data.length < 1000) break;
     }
+    for (const p of all) { p.variants = (p.product_variants || []).sort((a: any, b: any) => (Number(a.teza_kg) || 0) - (Number(b.teza_kg) || 0) || a.price - b.price); delete p.product_variants; }
     if (all.length > 0) setProducts(all);
   };
 
@@ -200,20 +201,23 @@ export default function App() {
     product.sifra?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const navigate = useNavigate();
   const addToCart = (product: any) => {
+    if (product.ima_variante && !product.variant_id) { navigate(`/izdelek/${product.id}`); return; }
+    const k = product.ckey ?? product.id;
     setCart(prev => {
-      const existing = prev.find(item => item.product.id === product.id);
+      const existing = prev.find(item => (item.product.ckey ?? item.product.id) === k);
       if (existing) {
-        return prev.map(item => item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+        return prev.map(item => (item.product.ckey ?? item.product.id) === k ? { ...item, quantity: item.quantity + 1 } : item);
       }
       return [...prev, { product, quantity: 1 }];
     });
     setIsCartOpen(true);
   };
 
-  const updateCartQuantity = (productId: number, delta: number) => {
+  const updateCartQuantity = (productId: any, delta: number) => {
     setCart(prev => prev.map(item => {
-      if (item.product.id === productId) {
+      if ((item.product.ckey ?? item.product.id) === productId) {
         const newQ = item.quantity + delta;
         return { ...item, quantity: newQ > 0 ? newQ : 0 };
       }
@@ -240,7 +244,7 @@ export default function App() {
         ime: checkoutData.imePriimek, email: checkoutData.email, telefon: checkoutData.telefon,
         ulica: checkoutData.ulica, posta: checkoutData.postnaSt, mesto: checkoutData.mesto,
         nacin_placila: checkoutData.nacinPlacila,
-        postavke: cart.map(item => ({ id: item.product.id, kolicina: item.quantity })),
+        postavke: cart.map(item => ({ id: item.product.id, variant_id: item.product.variant_id ?? null, kolicina: item.quantity })),
       } });
       if (error || !res) throw new Error(error?.message || 'Napaka');
       const itemsHtml = (res.postavke as any[]).map(p => `${p.kolicina}x ${p.ime} (${p.sifra}) - ${Number(p.znesek).toFixed(2)} €`).join('\n');
@@ -553,7 +557,7 @@ export default function App() {
                 </div>
               ) : (
                 cart.map(item => (
-                  <div key={item.product.id} className="flex gap-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0">
+                  <div key={item.product.ckey ?? item.product.id} className="flex gap-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0">
                     <img src={item.product.image_url || "/nakimeras-logo.png"} alt={item.product.name} className="w-20 h-20 object-contain rounded-xl bg-gray-50 p-2" />
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
@@ -561,11 +565,11 @@ export default function App() {
                         <div className="text-brand-orange font-bold mt-1">{(parseFloat(item.product.price) * item.quantity).toFixed(2)} €</div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <button onClick={() => updateCartQuantity(item.product.id, -1)} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-brand-olive hover:text-white transition-colors">
+                        <button onClick={() => updateCartQuantity(item.product.ckey ?? item.product.id, -1)} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-brand-olive hover:text-white transition-colors">
                           <Minus size={14} />
                         </button>
                         <span className="font-medium text-brand-brown w-4 text-center">{item.quantity}</span>
-                        <button onClick={() => updateCartQuantity(item.product.id, 1)} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-brand-olive hover:text-white transition-colors">
+                        <button onClick={() => updateCartQuantity(item.product.ckey ?? item.product.id, 1)} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-brand-olive hover:text-white transition-colors">
                           <Plus size={14} />
                         </button>
                       </div>
@@ -753,7 +757,7 @@ export default function App() {
                       <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 border-b pb-2">Izdelki</h4>
                       <div className="max-h-[150px] overflow-y-auto space-y-3 pr-2 border-b border-dashed border-gray-200 pb-4 mb-4">
                         {cart.map(item => (
-                          <div key={item.product.id} className="flex justify-between items-center text-sm">
+                          <div key={item.product.ckey ?? item.product.id} className="flex justify-between items-center text-sm">
                             <span className="text-gray-600 line-clamp-1 flex-1 pr-4">{item.quantity}x {item.product.name}</span>
                             <span className="font-medium text-brand-brown shrink-0">{(parseFloat(item.product.price) * item.quantity).toFixed(2)} €</span>
                           </div>

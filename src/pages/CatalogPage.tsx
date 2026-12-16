@@ -165,11 +165,11 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
                     <p className="text-[10px] text-gray-400 mb-4 line-clamp-2">{product.description}</p>
                     
                     <div className="mt-auto w-full flex flex-col gap-3">
-                      <span className="text-lg font-bold text-brand-orange text-center">{Number(product.price).toFixed(2)} €</span>
+                      <span className="text-lg font-bold text-brand-orange text-center">{product.variants?.length > 1 ? 'od ' : ''}{Number(product.price).toFixed(2)} €</span>
                       <button 
                         onClick={(e) => { e.preventDefault(); addToCart(product); }}
                         className="bg-brand-olive text-white w-full rounded-full py-2.5 flex items-center justify-center shadow-sm hover:bg-brand-brown transition-colors gap-2 text-sm font-medium">
-                        <ShoppingCart size={16} /> <span className="hidden sm:inline">Dodaj v košarico</span><span className="sm:hidden">V košarico</span>
+                        <ShoppingCart size={16} /> {product.ima_variante ? <><span className="hidden sm:inline">Izberi velikost</span><span className="sm:hidden">Velikost</span></> : <><span className="hidden sm:inline">Dodaj v košarico</span><span className="sm:hidden">V košarico</span></>}
                       </button>
                     </div>
                   </div>
