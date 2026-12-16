@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinji Galeb</title>
+<meta name="claude:search" content="Predstavitvena spletna stran glasbene skupine za poroke, zabave in festivale. Ob vstopu obiskovalec izbere enega od sedmih jezikov, nato vidi videospote od najnovejših naprej, fotografije, zasedbe, repertoar in mnenja. Črno-rdeča stran z belimi galebi.">
+<meta name="description" content="Sinji Galeb – glasba za vse priložnosti. Nataša in Saša s skupino: poroke, zabave, festivali. Več kot 3000 pesmi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Montserrat:wght@400;600;800&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#9b1026;--deep:#140b0e;--sky:#f7ecee;--foam:#ffffff;--ink:#1a1214;--soft:#6a585c;--coral:#d4162f;--sun:#ffd2d8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--foam);color:var(--ink);font:16.5px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+h2{font:400 clamp(34px,5vw,52px)/1.05 Lobster,cursive;color:var(--sea)}
+.band{padding:clamp(44px,6vw,90px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:99px;font:700 16px Montserrat,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.c{background:var(--coral);color:#fff}
+.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- Izbira jezika ob vstopu -->
+<style>
+#gate{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 0%,#7a0d1f 0%,#2a0b12 55%,#120709 100%);color:#fff;display:grid;place-items:center;padding:24px;overflow:auto}
+#gate[hidden]{display:none}
+#gate .in{max-width:620px;width:100%;text-align:center}
+#gate .wm{font:400 clamp(52px,11vw,88px)/1 Lobster,cursive;margin:8px 0 6px;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+#gate p{margin:0 0 26px;opacity:.9}
+#langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+#langs button{min-height:58px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:600 17px Montserrat,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+#langs button:hover{background:#fff;color:var(--sea)}
+#langs small{font-weight:400;opacity:.75;font-size:13px}
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gwm">
+ <div class="in">
+  <svg width="90" height="46" viewBox="0 0 90 46" aria-hidden="true"><path d="M4 30 C20 8 34 8 45 26 C56 8 70 8 86 30 C70 18 58 20 45 36 C32 20 20 18 4 30Z" fill="#fff"/></svg>
+  <div class="wm" id="gwm">Sinji Galeb</div>
+  <p>Izberite jezik · Odaberite jezik · Изаберите језик · Изберете език · Válasszon nyelvet · Sprache wählen · Choose your language</p>
+  <div id="langs"></div>
+ </div>
+</div>
+
+<!-- Glava in naslovni prizor -->
+<style>
+header.top{position:sticky;top:0;z-index:20;background:rgba(20,11,14,.92);backdrop-filter:blur(8px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:none}
+header .logo{font:400 28px Lobster,cursive;text-decoration:none;white-space:nowrap}
+header nav{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
+header nav a{text-decoration:none;opacity:.88}header nav a:hover{opacity:1}
+#lsel{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:99px;padding:8px 12px;font:600 15px Montserrat,sans-serif;min-height:40px}
+#lsel option{color:#1a1214}
+@media(max-width:900px){header nav{display:none}#lsel{margin-left:auto}}
+.hero{position:relative;color:#fff;background:radial-gradient(ellipse at 75% 40%,#8e0f24 0%,#3a0c16 45%,#140b0e 100%);overflow:hidden}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;min-height:min(86vh,760px);padding:40px 0 150px}
+.hero h1{font:400 clamp(62px,10vw,124px)/.95 Lobster,cursive;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+.hero .tag{font-size:clamp(20px,2.6vw,28px);font-weight:800;margin:16px 0 10px;color:#ff9aa8}
+.hero p{font-size:18px;max-width:46ch;opacity:.95;margin:0 0 26px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .ph{position:relative;margin:0;justify-self:center;width:min(100%,460px)}
+.hero .ph img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:240px 240px 28px 28px;border:6px solid rgba(255,255,255,.9);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.hero .gulls{position:absolute;left:-12%;top:-8%;width:80%}
+.waves{position:absolute;left:0;right:0;bottom:-1px;z-index:1;width:100%;height:150px}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr;padding:28px 0 140px;min-height:0}.hero .ph{order:-1;width:min(78%,340px)}}
+@keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.gull{animation:fly 5s ease-in-out infinite}.gull.b{animation-duration:6.5s}.gull.c{animation-duration:4.2s}
+</style>
+<header class="top"><div class="wrap">
+ <a class="logo" href="#top">Sinji Galeb</a>
+ <nav><a href="#o-nas" data-t="nav_about"></a><a href="#videi" data-t="nav_videos"></a><a href="#foto" data-t="nav_photos"></a><a href="#zasedbe" data-t="nav_lineups"></a><a href="#repertoar" data-t="nav_rep"></a><a href="#mnenja" data-t="nav_reviews"></a><a href="#kontakt" data-t="nav_contact"></a></nav>
+ <select id="lsel" aria-label="Jezik / Language"></select>
+</div></header>
+
+<section class="hero" id="top">
+ <div class="wrap" style="padding-left:max(5vw,16px);padding-right:max(5vw,16px);max-width:1280px">
+  <div>
+   <h1>Sinji Galeb</h1>
+   <div class="tag" data-t="tagline"></div>
+   <p data-t="hero_p"></p>
+   <div class="cta"><a class="btn c" href="#kontakt" data-t="cta_book"></a><a class="btn o" href="#videi" data-t="cta_watch"></a></div>
+  </div>
+  <figure class="ph">
+   <img src="https://hyhyqisvvlvbpraxyvgw.supabase.co/storage/v1/object/public/sinjigaleb/foto-05.jpg" alt="Nataša in Saša – Sinji Galeb">
+   <svg class="gulls" viewBox="0 0 400 160" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="gull" d="M40 70 q22 -26 44 0 q22 -26 44 0" stroke-width="7"/><path class="gull b" d="M200 30 q16 -18 32 0 q16 -18 32 0" stroke-width="5"/><path class="gull c" d="M300 90 q12 -14 24 0 q12 -14 24 0" stroke-width="4"/></g></svg>
+  </figure>
+ </div>
+ <svg class="waves" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C240 120 480 20 720 60 S1200 120 1440 60 V150 H0Z" fill="#d4162f" opacity=".45"/><path d="M0 100 C260 60 520 140 760 100 S1220 60 1440 100 V150 H0Z" fill="#ffffff"/></svg>
+</section>
+
+<!-- O nas in številke -->
+<style>
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);align-items:start}
+.about p{font-size:17.5px;color:#2a4458}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fact{background:var(--sky);border-radius:20px;padding:18px 20px}
+.fact b{display:block;font:800 clamp(34px,4.6vw,48px)/1 Montserrat,sans-serif;color:var(--sea)}
+.fact.hl{background:var(--deep);color:#fff}.fact.hl b{color:#ff4d63}
+.fact span{font-size:15px;font-weight:600}
+.with{margin-top:26px;font-size:15.5px;color:var(--soft)}
+.with b{color:var(--ink)}
+@media(max-width:820px){.about .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band about" id="o-nas"><div class="wrap">
+ <div>
+  <h2 data-t="about_h"></h2>
+  <p data-t="about_p1"></p>
+  <p data-t="about_p2"></p>
+  <p class="with"><span data-t="with_lbl"></span> <b>Neda Ukraden, Novi Fosili, Riblja Čorba, Parni Valjak</b> <span data-t="with_more"></span></p>
+ </div>
+ <div class="facts" id="facts"></div>
+</div></section>
+
+<!-- Videi -->
+<style>
+.vids{background:var(--deep);color:#fff}
+.vids .yr{grid-column:1/-1;font:800 15px Montserrat,sans-serif;color:#ff9aa8;margin:10px 0 -6px;letter-spacing:.02em}
+.more{margin-top:24px;text-align:center}
+.vids h2{color:#fff}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:28px}
+.v{border-radius:18px;overflow:hidden;background:#24151a}
+.v .pl{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#7a0d1f,#2a0b12);border:0;width:100%;padding:0;cursor:pointer;display:block}
+.v .pl img{width:100%;height:100%;object-fit:cover;display:block}
+.v .pl i{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:var(--coral);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.v .pl i::after{content:"";position:absolute;left:27px;top:21px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
+.v iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.v .t{padding:12px 16px 16px}
+.v .t b{display:block;font-size:16px}
+.v .t small{opacity:.7;font-size:13.5px}
+.v.first{grid-column:1/-1}
+@media(min-width:900px){.v.first{display:grid;grid-template-columns:1.6fr 1fr;align-items:center}.v.first .t{padding:24px 30px}.v.first .t b{font:400 34px/1.1 Lobster,cursive}}
+</style>
+<section class="band vids" id="videi"><div class="wrap">
+ <h2 data-t="vid_h"></h2>
+ <p class="lead" style="color:#e9cfd4" data-t="vid_p"></p>
+ <div class="vgrid" id="vgrid"></div>
+ <div class="more"><button class="btn o" id="vmore" data-t="more"></button></div>
+</div></section>
+
+<!-- Galerija -->
+<style>
+.gal h2{margin-bottom:22px}
+.ggrid{columns:4 220px;column-gap:12px}
+.ggrid button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:16px;overflow:hidden;break-inside:avoid}
+.ggrid img{display:block;width:100%;height:auto}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(10,5,7,.94);display:grid;place-items:center;padding:16px}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:88vh;border-radius:12px}
+#lb button{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;font:700 22px Montserrat;cursor:pointer}
+</style>
+<section class="band gal" id="foto"><div class="wrap">
+ <h2 data-t="gal_h"></h2>
+ <div class="ggrid" id="ggrid"></div>
+</div></section>
+<div id="lb" hidden><img alt=""><button type="button" aria-label="×">×</button></div>
+
+<!-- Zasedbe in repertoar -->
+<style>
+.lineups .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.lu{border-radius:22px;padding:24px;background:var(--sky);position:relative;overflow:hidden}
+.lu b{display:block;font:800 22px Montserrat,sans-serif;color:var(--sea);margin-bottom:6px}
+.lu .n{font:400 64px/1 Lobster,cursive;color:var(--coral);position:absolute;right:16px;top:8px;opacity:.9}
+.lu p{margin:0;color:var(--soft);font-size:15.5px;max-width:28ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chips span{padding:10px 16px;border-radius:99px;background:#fff;border:2px solid var(--sky);font-weight:600;font-size:15px}
+.big{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-top:30px;background:var(--deep);color:#fff;border-radius:24px;padding:24px 28px}
+.big b{font:800 clamp(44px,7vw,72px)/1 Montserrat,sans-serif;color:#ff4d63}
+.big p{margin:0;font-size:17px}
+@media(max-width:760px){.lineups .row{grid-template-columns:1fr}.big{grid-template-columns:1fr}}
+</style>
+<section class="band lineups" id="zasedbe"><div class="wrap">
+ <h2 data-t="lu_h"></h2>
+ <p class="lead" data-t="lu_p"></p>
+ <div class="row" id="lu"></div>
+ <div id="repertoar" style="margin-top:56px">
+  <h2 data-t="rep_h"></h2>
+  <div class="chips" id="chips"></div>
+  <div class="big"><b>3000+</b><p data-t="rep_big"></p></div>
+ </div>
+</div></section>
+
+<!-- Mnenja -->
+<style>
+.rev{background:var(--sky)}
+.stars{color:var(--coral);font-size:22px;letter-spacing:3px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:26px}
+.r{background:#fff;border-radius:20px;padding:20px}
+.r q{display:block;font-size:17px;font-weight:600;color:var(--ink);quotes:"„" "“"}
+.r small{display:block;margin-top:10px;color:var(--soft);font-size:14px}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.score b{font:800 44px Montserrat,sans-serif;color:var(--sea)}
+</style>
+<section class="band rev" id="mnenja"><div class="wrap">
+ <h2 data-t="rev_h"></h2>
+ <div class="score"><b>5,0</b><span class="stars" aria-label="5/5">★★★★★</span><span data-t="rev_src"></span></div>
+ <div class="rgrid" id="rgrid"></div>
+</div></section>
+
+<!-- Kontakt -->
+<style>
+.contact{background:radial-gradient(ellipse at 50% 0%,#8e0f24,#140b0e 75%);color:#fff;text-align:center}
+.contact h2{color:#fff}
+.contact p{max-width:56ch;margin:14px auto 26px;font-size:18px;opacity:.95}
+.contact .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{background:#0c0608;color:#c9a9b0;padding:22px max(5vw,16px);font-size:14px;display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+footer .logo{font:400 22px Lobster,cursive;color:#fff}
+</style>
+<section class="band contact" id="kontakt"><div class="wrap">
+ <svg width="110" height="56" viewBox="0 0 90 46" aria-hidden="true"><path d="M4 30 C20 8 34 8 45 26 C56 8 70 8 86 30 C70 18 58 20 45 36 C32 20 20 18 4 30Z" fill="#fff"/></svg>
+ <h2 data-t="ct_h"></h2>
+ <p data-t="ct_p"></p>
+ <div class="cta"><a class="btn c" href="https://www.facebook.com/skupina.natasa" target="_blank" rel="noopener" data-t="ct_fb"></a></div>
+</div></section>
+<footer><span class="logo">Sinji Galeb</span><span data-t="foot"></span><span><a href="#" id="chg" data-t="chg"></a></span></footer>
+
+<script>
+{
+const LANGS=[['sl','Slovenščina','SI'],['hr','Hrvatski','HR'],['sr','Српски','RS'],['bg','Български','BG'],['hu','Magyar','HU'],['de','Deutsch','DE'],['en','English','EN']];
+const VIDS=[['ROFnIYM8nXU','Še si tu z menoj','2026-11-14','uradni videospot'],['6mv3hpI2Kxc','Onaj što te nema','2026-07-10','official music video'],['8G9gPeyJn1A','S teboj','2022-06-22',''],['cYA88fBYjq4','Ima bure, ima vala','2022-05-29',''],['D5brGGzGUvI','Ljubav je pobjedila','2021-07-22','official video'],['0QYOhhG1AOA','Če ljubiti je greh','2019-11-11',''],['tovXzm4t5is','Samo ti','2019-01-30',''],['03R2VlgajTY','Grij bi bija','2018-02-11',''],['M2L4d_ttHNE','Dan za ljubezen','2017-10-26',''],['pyHBgn80BDo','A ća bi ja','2017-09-18',''],['_8WpqH8IqW0','Zapoj mi pesem o ljubezni','2017-06-15','& Klapa Volosko'],['vywzsnqxlrU','Čuvaj misto na kušinu','2016-06-19','& Klapa Volosko'],['0ob4Pu_P9l0','Slatka tajna','2016-05-24',''],['SfED6jti7lI','Žena sam','2016-05-09','TV Sezam'],['Xtt5Qo_z498','Lom','2015-05-08',''],['aMz4mJaPYHQ','Noć za pamćenje','2014-12-15',''],['5LQXhl1JfNM','Siti se','2014-01-09',''],['iFSKvG7H6pg','Če ostanem','2014-01-09',''],['tRNdxJITtGI','Adria dance','2013-08-31','official video'],['onP-8Qe2UDU','Ko ljubezen te izda','2013-05-24',''],['5ElIqucbS-E','Na kamnih stare bolečine','2012-05-12',''],['mieVwjNvR8E','Još ga volim','2008-11-04','']];
+const PHOTOS=['05','04','01','02','03','06','10','11','12','13','16','17'];
+const PH=n=>`https://hyhyqisvvlvbpraxyvgw.supabase.co/storage/v1/object/public/sinjigaleb/foto-${n}.jpg`;
+const CY={a:'а',b:'б',c:'ц','č':'ч','ć':'ћ',d:'д','đ':'ђ',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'ј',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с','š':'ш',t:'т',u:'у',v:'в',z:'з','ž':'ж'};
+const cyr=t=>t.replace(/dž|lj|nj|./gi,ch=>{const lo=ch.toLowerCase();let r=lo==='dž'?'џ':lo==='lj'?'љ':lo==='nj'?'њ':CY[lo];if(!r)return ch;return ch[0]===ch[0].toUpperCase()&&ch[0]!==ch[0].toLowerCase()?r.toUpperCase():r});
+const BG=t=>cyr(t).replace(/ј/g,'й').replace(/Ј/g,'Й').replace(/љ/g,'ль').replace(/њ/g,'нь').replace(/ћ/g,'ч').replace(/ђ/g,'дж').replace(/џ/g,'дж');
+let vAll=false;
+const T={
+sl:{nav_photos:'Fotografije',gal_h:'Utrinki z odrov',more:'Pokaži vse videe',newest:'Najnovejše',nav_about:'O nas',nav_videos:'Videi',nav_lineups:'Zasedbe',nav_rep:'Repertoar',nav_reviews:'Mnenja',nav_contact:'Kontakt',
+tagline:'Glasba za vse priložnosti',hero_p:'Nataša in Saša s prijatelji – glasba v živo za poroke, zabave in festivale. Od dalmatinskih pesmi do ex-yu rocka, vse, kar ljudje znajo in pojejo.',cta_book:'Rezervirajte nastop',cta_watch:'Poglejte videe',
+about_h:'Glas, ki ga ljudje ne pozabijo',about_p1:'Sinji Galeb sta Nataša in Saša – duo, ki raste v trio ali petčlansko skupino, kadar zabava to potrebuje. Na odru stojita leta, nastopala sta v Sloveniji, na Hrvaškem, v Srbiji, Bosni in Hercegovini, na Češkem in v Avstriji.',about_p2:'Za sabo imata 53 avtorskih pesmi na dveh albumih, tretji je v nastajanju. Pesmi sta pela na 13 hrvaških festivalih in domov odnesla 11 nagrad, nastopila sta v televizijski seriji in v filmu Šanghaj režiserja Marka Naberšnika.',with_lbl:'Na odru in v studiu sta sodelovala z izvajalci, kot so',with_more:'in mnogimi drugimi.',
+f1:'avtorskih pesmi',f2:'albuma, tretji prihaja',f3:'zlati plošči – Hrvaška in Slovenija',f4:'nagrad na 13 festivalih',f5:'držav nastopov',f6:'pesmi v repertoarju',
+vid_h:'Poslušajte in poglejte',vid_p:'Videospoti od najnovejšega do najstarejšega – kliknite in zavrtite.',play:'Predvajaj',
+lu_h:'Zasedba po meri vašega dogodka',lu_p:'Od intimne poroke do velikega šotora – izberete, kako velik zvok potrebujete. Ozvočenje prinesemo sami, po želji tudi vodenje programa.',
+l1:'Duo',l1p:'Nataša in Saša – ženski in moški vokal, za manjša slavja in poročne obrede.',l2:'Trio',l2p:'Polnejši zvok za zabave in obletnice.',l3:'Skupina',l3p:'Petčlanska zasedba za velike poroke, veselice in festivale.',
+rep_h:'Kaj igramo',g:['Slovenska narodno-zabavna in pop','Hrvaška in dalmatinska','Ex-Yu uspešnice','Yugo rock','Pop','Balkanska glasba','Tuje pesmi','Avtorske pesmi'],rep_big:'pesmi v repertoarju – štiri dni bi lahko igrali, ne da bi se katera ponovila. Razen če jo zaželite še enkrat.',
+rev_h:'Kaj pravijo gostje',rev_src:'povprečna ocena strank na omisli.si',
+rv:[['Odličen nastop in zabava!','Jasmina Š.'],['Vrhunski, gostje so bili navdušeni. Toplo priporočam.','Mersudin G.'],['Vse je bilo super.','Marjan O.'],['Odličen izbor pesmi, prava zabava.','Pavel D.'],['Vse je bilo odlično.','Mateja P.']],
+ct_h:'Naj vaš dan zapoje',ct_p:'Poroka, rojstni dan, obletnica ali festival – pišite nam in dogovorimo se za vaš termin.',ct_fb:'Pišite nam na Facebooku',foot:'Glasba v živo · Slovenija, Hrvaška in širše',chg:'Zamenjaj jezik'},
+hr:{nav_photos:'Fotografije',gal_h:'Trenuci s pozornice',more:'Prikaži sve videe',newest:'Najnovije',nav_about:'O nama',nav_videos:'Videi',nav_lineups:'Postave',nav_rep:'Repertoar',nav_reviews:'Dojmovi',nav_contact:'Kontakt',
+tagline:'Glazba za sve prilike',hero_p:'Nataša i Saša s prijateljima – glazba uživo za vjenčanja, zabave i festivale. Od dalmatinskih pjesama do ex-yu rocka, sve što ljudi znaju i pjevaju.',cta_book:'Rezervirajte nastup',cta_watch:'Pogledajte videe',
+about_h:'Glas koji se ne zaboravlja',about_p1:'Sinji Galeb su Nataša i Saša – duo koji po potrebi postaje trio ili peteročlani sastav. Na pozornici su godinama, nastupali su u Sloveniji, Hrvatskoj, Srbiji, Bosni i Hercegovini, Češkoj i Austriji.',about_p2:'Iza sebe imaju 53 autorske pjesme na dva albuma, a treći je u pripremi. Nastupili su na 13 hrvatskih festivala i osvojili 11 nagrada, a pojavili su se i u televizijskoj seriji te u filmu Šanghaj redatelja Marka Naberšnika.',with_lbl:'Na pozornici i u studiju surađivali su s izvođačima poput',with_more:'i mnogim drugima.',
+f1:'autorskih pjesama',f2:'albuma, treći stiže',f3:'zlatne ploče – Hrvatska i Slovenija',f4:'nagrada na 13 festivala',f5:'država nastupa',f6:'pjesama u repertoaru',
+vid_h:'Poslušajte i pogledajte',vid_p:'Spotovi od najnovijeg do najstarijeg – kliknite i pustite.',play:'Pokreni',
+lu_h:'Postava po mjeri vašeg događaja',lu_p:'Od intimnog vjenčanja do velikog šatora – birate koliko velik zvuk trebate. Ozvučenje donosimo sami, a po želji i vođenje programa.',
+l1:'Duo',l1p:'Nataša i Saša – ženski i muški vokal, za manja slavlja i obrede vjenčanja.',l2:'Trio',l2p:'Puniji zvuk za zabave i obljetnice.',l3:'Sastav',l3p:'Peteročlana postava za velika vjenčanja, fešte i festivale.',
+rep_h:'Što sviramo',g:['Slovenska narodna i pop glazba','Hrvatska i dalmatinska','Ex-yu hitovi','Yugo rock','Pop','Balkanska glazba','Strane pjesme','Autorske pjesme'],rep_big:'pjesama u repertoaru – mogli bismo svirati četiri dana bez ponavljanja. Osim ako je poželite još jednom.',
+rev_h:'Što kažu gosti',rev_src:'prosječna ocjena klijenata na omisli.si',
+rv:[['Odličan nastup i zabava!','Jasmina Š.'],['Vrhunski, gosti su bili oduševljeni. Toplo preporučujem.','Mersudin G.'],['Sve je bilo super.','Marjan O.'],['Odličan izbor pjesama, prava fešta.','Pavel D.'],['Sve je bilo odlično.','Mateja P.']],
+ct_h:'Neka vaš dan zapjeva',ct_p:'Vjenčanje, rođendan, obljetnica ili festival – javite nam se i dogovorimo vaš termin.',ct_fb:'Pišite nam na Facebooku',foot:'Glazba uživo · Slovenija, Hrvatska i šire',chg:'Promijeni jezik'},
+sr:{nav_photos:'Фотографије',gal_h:'Тренуци са сцене',more:'Прикажи све видео снимке',newest:'Најновије',nav_about:'О нама',nav_videos:'Видео',nav_lineups:'Поставе',nav_rep:'Репертоар',nav_reviews:'Утисци',nav_contact:'Контакт',
+tagline:'Музика за све прилике',hero_p:'Наташа и Саша са пријатељима – музика уживо за венчања, журке и фестивале. Од далматинских песама до екс-ју рока, све што људи знају и певају.',cta_book:'Резервишите наступ',cta_watch:'Погледајте видео',
+about_h:'Глас који се не заборавља',about_p1:'Синји Галеб су Наташа и Саша – дуо који по потреби постаје трио или петочлани састав. На сцени су годинама, наступали су у Словенији, Хрватској, Србији, Босни и Херцеговини, Чешкој и Аустрији.',about_p2:'Иза себе имају 53 ауторске песме на два албума, а трећи је у припреми. Наступили су на 13 хрватских фестивала и освојили 11 награда, а појавили су се и у телевизијској серији и у филму „Шангај“ редитеља Марка Набершника.',with_lbl:'На сцени и у студију сарађивали су са извођачима као што су',with_more:'и многим другима.',
+f1:'ауторских песама',f2:'албума, трећи стиже',f3:'златна плоча – Хрватска и Словенија',f4:'награда на 13 фестивала',f5:'држава наступа',f6:'песама у репертоару',
+vid_h:'Послушајте и погледајте',vid_p:'Спотови од најновијег до најстаријег – кликните и пустите.',play:'Пусти',
+lu_h:'Постава по мери вашег догађаја',lu_p:'Од интимног венчања до великог шатора – бирате колико велики звук вам треба. Озвучење доносимо сами, а по жељи и вођење програма.',
+l1:'Дуо',l1p:'Наташа и Саша – женски и мушки вокал, за мања славља и венчања.',l2:'Трио',l2p:'Пунији звук за журке и годишњице.',l3:'Састав',l3p:'Петочлана постава за велика венчања, весеља и фестивале.',
+rep_h:'Шта свирамо',g:['Словеначка народна и поп музика','Хрватска и далматинска','Екс-ју хитови','Југо рок','Поп','Балканска музика','Стране песме','Ауторске песме'],rep_big:'песама у репертоару – могли бисмо да свирамо четири дана без понављања. Осим ако је пожелите још једном.',
+rev_h:'Шта кажу гости',rev_src:'просечна оцена клијената на omisli.si',
+rv:[['Одличан наступ и журка!','Јасмина Ш.'],['Врхунски, гости су били одушевљени. Топло препоручујем.','Мерсудин Г.'],['Све је било супер.','Марјан О.'],['Одличан избор песама, права журка.','Павел Д.'],['Све је било одлично.','Матеја П.']],
+ct_h:'Нека ваш дан запева',ct_p:'Венчање, рођендан, годишњица или фестивал – јавите нам се и договорићемо ваш термин.',ct_fb:'Пишите нам на Фејсбуку',foot:'Музика уживо · Словенија, Хрватска и шире',chg:'Промени језик'},
+bg:{nav_photos:'Снимки',gal_h:'Мигове от сцената',more:'Покажи всички видеа',newest:'Най-новото',nav_about:'За нас',nav_videos:'Видео',nav_lineups:'Състави',nav_rep:'Репертоар',nav_reviews:'Отзиви',nav_contact:'Контакт',
+tagline:'Музика за всеки повод',hero_p:'Наташа и Саша с приятели – музика на живо за сватби, партита и фестивали. От далматински песни до екс-ю рок – всичко, което хората знаят и пеят.',cta_book:'Резервирайте участие',cta_watch:'Гледайте видео',
+about_h:'Глас, който не се забравя',about_p1:'Sinji Galeb са Наташа и Саша: дует, който при нужда става трио или група от петима. Години наред са на сцена и са свирили в Словения, Хърватия, Сърбия, Босна и Херцеговина, Чехия и Австрия.',about_p2:'Имат 53 авторски песни в два албума, а третият е в подготовка. Участвали са в 13 хърватски фестивала и са спечелили 11 награди, появявали са се в телевизионен сериал и във филма „Шанхай“ на режисьора Марко Набершник.',with_lbl:'На сцената и в студиото са работили с изпълнители като',with_more:'и много други.',
+f1:'авторски песни',f2:'албума, третият предстои',f3:'златни плочи – Хърватия и Словения',f4:'награди от 13 фестивала',f5:'държави с участия',f6:'песни в репертоара',
+vid_h:'Чуйте и вижте',vid_p:'Клипове от най-новия до най-стария – натиснете и пуснете.',play:'Пусни',
+lu_h:'Състав по мярка за вашето събитие',lu_p:'От камерна сватба до голяма шатра – изберете колко голям звук ви трябва. Озвучаването е наше, по желание и водене на програмата.',
+l1:'Дует',l1p:'Наташа и Саша – женски и мъжки вокал, за по-малки тържества и сватбени ритуали.',l2:'Трио',l2p:'По-плътен звук за партита и годишнини.',l3:'Група',l3p:'Петчленен състав за големи сватби, празници и фестивали.',
+rep_h:'Какво свирим',g:['Словенска народна и поп музика','Хърватска и далматинска','Екс-ю хитове','Юго рок','Поп','Балканска музика','Чуждестранни песни','Авторски песни'],rep_big:'песни в репертоара – можем да свирим четири дни без повторение. Освен ако не поискате някоя отново.',
+rev_h:'Какво казват гостите',rev_src:'средна оценка от клиенти в omisli.si',
+rv:[['Страхотно участие и купон!','Ясмина Ш.'],['Върхови, гостите бяха възхитени. Горещо препоръчвам.','Мерсудин Г.'],['Всичко беше супер.','Марян О.'],['Отличен избор на песни, истински купон.','Павел Д.'],['Всичко беше отлично.','Матея П.']],
+ct_h:'Нека денят ви запее',ct_p:'Сватба, рожден ден, годишнина или фестивал – пишете ни и ще уговорим вашата дата.',ct_fb:'Пишете ни във Facebook',foot:'Музика на живо · Словения, Хърватия и отвъд',chg:'Смени езика'},
+hu:{nav_photos:'Fotók',gal_h:'Pillanatok a színpadról',more:'Összes videó',newest:'Legújabb',nav_about:'Rólunk',nav_videos:'Videók',nav_lineups:'Felállások',nav_rep:'Repertoár',nav_reviews:'Vélemények',nav_contact:'Kapcsolat',
+tagline:'Zene minden alkalomra',hero_p:'Nataša és Saša barátaikkal – élő zene esküvőkre, bulikra és fesztiválokra. Dalmát daloktól az ex-jugoszláv rockig: minden, amit az emberek ismernek és énekelnek.',cta_book:'Foglaljon fellépést',cta_watch:'Nézze meg a videókat',
+about_h:'Egy hang, amit nem felejtenek',about_p1:'A Sinji Galeb Nataša és Saša – duó, amely igény szerint trióvá vagy ötfős zenekarrá bővül. Évek óta színpadon állnak, felléptek Szlovéniában, Horvátországban, Szerbiában, Bosznia-Hercegovinában, Csehországban és Ausztriában.',about_p2:'53 saját daluk jelent meg két albumon, a harmadik készül. 13 horvát fesztiválon szerepeltek és 11 díjat nyertek, feltűntek egy tévésorozatban és Marko Naberšnik Sanghaj című filmjében is.',with_lbl:'Színpadon és stúdióban együtt dolgoztak többek között ezekkel az előadókkal:',with_more:'és sokan mások.',
+f1:'saját dal',f2:'album, a harmadik készül',f3:'aranylemez – Horvátország és Szlovénia',f4:'díj 13 fesztiválról',f5:'ország, ahol felléptek',f6:'dal a repertoárban',
+vid_h:'Hallgassa és nézze',vid_p:'Klipek a legújabbtól a legrégebbiig – kattintson és indítsa.',play:'Lejátszás',
+lu_h:'Felállás az Ön eseményéhez',lu_p:'A meghitt esküvőtől a nagy sátorig – Ön dönti el, mekkora hangzás kell. A hangosítást mi hozzuk, kérésre műsorvezetést is vállalunk.',
+l1:'Duó',l1p:'Nataša és Saša – női és férfi ének, kisebb ünnepségekre és esküvői szertartásokra.',l2:'Trió',l2p:'Teltebb hangzás bulikra és évfordulókra.',l3:'Zenekar',l3p:'Ötfős felállás nagy esküvőkre, mulatságokra és fesztiválokra.',
+rep_h:'Mit játszunk',g:['Szlovén népies és pop zene','Horvát és dalmát','Ex-jugoszláv slágerek','Jugo rock','Pop','Balkáni zene','Külföldi dalok','Saját dalok'],rep_big:'dal a repertoárban – négy napig játszhatnánk ismétlés nélkül. Hacsak nem kéri még egyszer.',
+rev_h:'Mit mondanak a vendégek',rev_src:'átlagos ügyfélértékelés az omisli.si oldalon',
+rv:[['Kiváló fellépés és buli!','Jasmina Š.'],['Csúcsszuper, a vendégek el voltak ragadtatva. Szívből ajánlom.','Mersudin G.'],['Minden szuper volt.','Marjan O.'],['Remek dalválasztás, igazi buli.','Pavel D.'],['Minden kiváló volt.','Mateja P.']],
+ct_h:'Hadd szóljon az Ön napja',ct_p:'Esküvő, születésnap, évforduló vagy fesztivál – írjon nekünk, és egyeztetjük az időpontot.',ct_fb:'Írjon nekünk a Facebookon',foot:'Élő zene · Szlovénia, Horvátország és tovább',chg:'Nyelv váltása'},
+de:{nav_photos:'Fotos',gal_h:'Momente von der Bühne',more:'Alle Videos zeigen',newest:'Neueste',nav_about:'Über uns',nav_videos:'Videos',nav_lineups:'Besetzungen',nav_rep:'Repertoire',nav_reviews:'Stimmen',nav_contact:'Kontakt',
+tagline:'Musik für jeden Anlass',hero_p:'Nataša und Saša mit Freunden – Live-Musik für Hochzeiten, Feiern und Festivals. Von dalmatinischen Liedern bis Ex-Yu-Rock: alles, was die Leute kennen und mitsingen.',cta_book:'Auftritt anfragen',cta_watch:'Videos ansehen',
+about_h:'Eine Stimme, die bleibt',about_p1:'Sinji Galeb sind Nataša und Saša – ein Duo, das bei Bedarf zum Trio oder zur fünfköpfigen Band wird. Seit Jahren stehen sie auf der Bühne und spielten in Slowenien, Kroatien, Serbien, Bosnien und Herzegowina, Tschechien und Österreich.',about_p2:'53 eigene Lieder auf zwei Alben, das dritte entsteht gerade. Sie traten auf 13 kroatischen Festivals auf und gewannen 11 Preise, waren in einer TV-Serie und im Film „Šanghaj“ von Regisseur Marko Naberšnik zu sehen.',with_lbl:'Auf der Bühne und im Studio arbeiteten sie mit Künstlern wie',with_more:'und vielen anderen.',
+f1:'eigene Lieder',f2:'Alben, das dritte kommt',f3:'goldene Schallplatten – Kroatien und Slowenien',f4:'Preise auf 13 Festivals',f5:'Länder mit Auftritten',f6:'Lieder im Repertoire',
+vid_h:'Hören und sehen',vid_p:'Musikvideos vom neuesten bis zum ältesten – anklicken und abspielen.',play:'Abspielen',
+lu_h:'Die Besetzung für Ihr Fest',lu_p:'Von der kleinen Trauung bis zum großen Festzelt – Sie wählen, wie groß der Klang sein soll. Die Tonanlage bringen wir mit, auf Wunsch auch die Moderation.',
+l1:'Duo',l1p:'Nataša und Saša – Frauen- und Männerstimme, für kleinere Feiern und Trauungen.',l2:'Trio',l2p:'Vollerer Klang für Partys und Jubiläen.',l3:'Band',l3p:'Fünfköpfige Besetzung für große Hochzeiten, Feste und Festivals.',
+rep_h:'Was wir spielen',g:['Slowenische Volks- und Popmusik','Kroatisch und dalmatinisch','Ex-Yu-Hits','Yugo-Rock','Pop','Balkanmusik','Internationale Lieder','Eigene Lieder'],rep_big:'Lieder im Repertoire – wir könnten vier Tage spielen, ohne eines zu wiederholen. Es sei denn, Sie wünschen es sich noch einmal.',
+rev_h:'Was Gäste sagen',rev_src:'durchschnittliche Kundenbewertung auf omisli.si',
+rv:[['Toller Auftritt und super Stimmung!','Jasmina Š.'],['Erstklassig, die Gäste waren begeistert. Sehr zu empfehlen.','Mersudin G.'],['Alles war super.','Marjan O.'],['Tolle Liedauswahl, eine echte Party.','Pavel D.'],['Alles war ausgezeichnet.','Mateja P.']],
+ct_h:'Lassen Sie Ihren Tag klingen',ct_p:'Hochzeit, Geburtstag, Jubiläum oder Festival – schreiben Sie uns und wir vereinbaren Ihren Termin.',ct_fb:'Schreiben Sie uns auf Facebook',foot:'Live-Musik · Slowenien, Kroatien und darüber hinaus',chg:'Sprache ändern'},
+en:{nav_photos:'Photos',gal_h:'Moments from the stage',more:'Show all videos',newest:'Latest',nav_about:'About',nav_videos:'Videos',nav_lineups:'Line-ups',nav_rep:'Repertoire',nav_reviews:'Reviews',nav_contact:'Contact',
+tagline:'Music for every occasion',hero_p:'Nataša and Saša with friends – live music for weddings, parties and festivals. From Dalmatian songs to ex-Yu rock: everything people know and sing along to.',cta_book:'Book a performance',cta_watch:'Watch the videos',
+about_h:'A voice people remember',about_p1:'Sinji Galeb are Nataša and Saša – a duo that grows into a trio or a five-piece band whenever the party calls for it. They have spent years on stage, performing in Slovenia, Croatia, Serbia, Bosnia and Herzegovina, the Czech Republic and Austria.',about_p2:'They have 53 original songs across two albums, with a third on the way. They have sung at 13 Croatian festivals and brought home 11 awards, and appeared in a TV series and in the film Šanghaj by director Marko Naberšnik.',with_lbl:'On stage and in the studio they have worked with artists such as',with_more:'and many more.',
+f1:'original songs',f2:'albums, a third on the way',f3:'gold records – Croatia and Slovenia',f4:'awards from 13 festivals',f5:'countries performed in',f6:'songs in the repertoire',
+vid_h:'Listen and watch',vid_p:'Music videos from newest to oldest – click to play.',play:'Play',
+lu_h:'A line-up made for your event',lu_p:'From an intimate ceremony to a big marquee – you choose how big the sound should be. We bring our own sound system, and can host the programme too.',
+l1:'Duo',l1p:'Nataša and Saša – female and male vocals, for smaller celebrations and ceremonies.',l2:'Trio',l2p:'A fuller sound for parties and anniversaries.',l3:'Band',l3p:'A five-piece line-up for big weddings, festivals and village fairs.',
+rep_h:'What we play',g:['Slovenian folk and pop','Croatian and Dalmatian','Ex-Yu hits','Yugo rock','Pop','Balkan music','International songs','Original songs'],rep_big:'songs in the repertoire – we could play for four days without repeating one. Unless you ask for it again.',
+rev_h:'What guests say',rev_src:'average client rating on omisli.si',
+rv:[['Excellent performance and a great party!','Jasmina Š.'],['Top class, the guests loved it. Highly recommended.','Mersudin G.'],['Everything was great.','Marjan O.'],['A brilliant choice of songs, a real party.','Pavel D.'],['Everything was excellent.','Mateja P.']],
+ct_h:'Let your day sing',ct_p:'Wedding, birthday, anniversary or festival – message us and we will set your date.',ct_fb:'Message us on Facebook',foot:'Live music · Slovenia, Croatia and beyond',chg:'Change language'}
+};
+const FACTS=[['53','f1'],['2','f2'],['2','f3',1],['11','f4'],['6','f5'],['3000+','f6',1]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='sl';
+function apply(l){
+ lang=T[l]?l:'sl'; const t=T[lang];
+ document.documentElement.lang=lang==='sr'?'sr-Cyrl':lang;
+ document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t]; if(typeof v==='string') e.textContent=v;});
+ document.getElementById('facts').innerHTML=FACTS.map(([n,k,h])=>`<div class="fact${h?' hl':''}"><b>${n}</b><span>${esc(t[k])}</span></div>`).join('');
+ document.getElementById('lu').innerHTML=[['2','l1'],['3','l2'],['5','l3']].map(([n,k])=>`<div class="lu"><span class="n">${n}</span><b>${esc(t[k])}</b><p>${esc(t[k+'p'])}</p></div>`).join('');
+ document.getElementById('chips').innerHTML=t.g.map(x=>`<span>${esc(x)}</span>`).join('');
+ document.getElementById('rgrid').innerHTML=t.rv.map(([q,n])=>`<div class="r"><span class="stars">★★★★★</span><q>${esc(q)}</q><small>${esc(n)}</small></div>`).join('');
+ renderVids();
+ document.getElementById('ggrid').innerHTML=PHOTOS.map(n=>`<button type="button" data-p="${n}"><img src="${PH(n)}" alt="Sinji Galeb" loading="lazy"></button>`).join('');
+ document.getElementById('lsel').value=lang;
+ try{localStorage.setItem('sg_lang',lang)}catch(e){}
+}
+function renderVids(){
+ const t=T[lang]; const list=vAll?VIDS:VIDS.slice(0,8); let yr=''; let h='';
+ list.forEach(([id,ti,d,sub],i)=>{const y=d.slice(0,4);
+  if(i>=2&&y!==yr){yr=y;h+=`<div class="yr">${y}</div>`} if(i===0)h+=`<div class="yr">${esc(t.newest)} · 2026</div>`;
+  if(i<2)yr=y;
+  const tt=lang==='sr'?cyr(ti):lang==='bg'?BG(ti):ti;
+  h+=`<div class="v${i<2?' first':''}"><button class="pl" data-v="${id}" aria-label="${esc(t.play)}: ${esc(tt)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><i></i></button><div class="t"><b>${esc(tt)}</b><small>${d.split('-').reverse().join('. ').replace(/^0/,'')}${sub?' · '+esc(sub):''} · <a href="https://youtu.be/${id}" target="_blank" rel="noopener">YouTube ↗</a></small></div></div>`;});
+ document.getElementById('vgrid').innerHTML=h;
+ document.getElementById('vmore').hidden=vAll;
+}
+document.getElementById('vmore').addEventListener('click',()=>{vAll=true;renderVids()});
+const lb=document.getElementById('lb');
+document.getElementById('ggrid').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;lb.querySelector('img').src=PH(b.dataset.p);lb.hidden=false});
+lb.addEventListener('click',e=>{if(e.target.tagName!=='IMG')lb.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true});
+document.getElementById('langs').innerHTML=LANGS.map(([c,n,f])=>`<button data-l="${c}">${n} <small>${f}</small></button>`).join('');
+document.getElementById('lsel').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
+const gate=document.getElementById('gate');
+document.getElementById('langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]'); if(!b) return; apply(b.dataset.l); gate.hidden=true;});
+document.getElementById('lsel').addEventListener('change',e=>apply(e.target.value));
+document.getElementById('chg').addEventListener('click',e=>{e.preventDefault(); gate.hidden=false;});
+document.getElementById('vgrid').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return;
+ const f=document.createElement('iframe'); f.src=`https://www.youtube-nocookie.com/embed/${b.dataset.v}?autoplay=1&rel=0`; f.allow='autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen=true; f.title=b.getAttribute('aria-label');
+ b.replaceWith(f);
+});
+let saved=null; try{saved=localStorage.getItem('sg_lang')}catch(e){}
+const q=(location.hash||'').slice(1);
+if(T[q]){apply(q);gate.hidden=true}else if(saved&&T[saved]){apply(saved);gate.hidden=true}else{apply((navigator.language||'sl').slice(0,2))}
+}
+</script>
+</body>
+</html>
