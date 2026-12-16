@@ -8,9 +8,16 @@ const d = (s: string) => { const [y, m, dd] = String(s).slice(0, 10).split('-');
 let logoCache: string | null = null;
 async function logo(): Promise<string> {
   if (logoCache) return logoCache;
-  const b = await (await fetch('/nakimeras-logo.png')).blob();
-  logoCache = await new Promise<string>(res => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(b); });
-  return logoCache;
+  // CDN lahko vrne WebP, pdfmake pa zna samo PNG/JPEG -> pretvori prek canvasa v PNG
+  const b = await (await fetch('/nakimeras-logo.png', { cache: 'force-cache' })).blob();
+  const url = URL.createObjectURL(b);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext('2d')!.drawImage(img, 0, 0);
+    logoCache = c.toDataURL('image/png');
+  } finally { URL.revokeObjectURL(url); }
+  return logoCache!;
 }
 
 function doc(o: any, logoUrl: string): any {
@@ -90,5 +97,5 @@ export async function prenesiRacun(o: any) {
 
 export async function racunBase64(o: any): Promise<string> {
   const p = await pdf(o);
-  return new Promise(res => p.getBase64((b: string) => res(b)));
+  return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('PDF ni bil ustvarjen')), 30000); try { p.getBase64((b: string) => { clearTimeout(t); res(b); }); } catch (e) { clearTimeout(t); rej(e); } });
 }
