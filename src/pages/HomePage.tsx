@@ -148,7 +148,7 @@ export default function HomePage({ products, wishlistIds, toggleWishlist, addToC
                     <button 
                       onClick={(e) => { e.preventDefault(); addToCart(product); }}
                       className="bg-brand-olive text-white w-full rounded-full py-2.5 flex items-center justify-center shadow-sm hover:bg-brand-brown transition-colors gap-2 text-sm font-medium">
-                      <ShoppingCart size={16} /> Dodaj v košarico
+                      <ShoppingCart size={16} /> <span className="hidden sm:inline">Dodaj v košarico</span><span className="sm:hidden">V košarico</span>
                     </button>
                   </div>
                 </div>
