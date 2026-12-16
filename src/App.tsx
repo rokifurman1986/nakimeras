@@ -11,6 +11,7 @@ import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import ProductPage from './pages/ProductPage';
 import LegalPage, { SELLER } from './pages/LegalPage';
+import { MyOrdersPage, AdminOrdersPage, PaymentInfo } from './pages/OrdersPages';
 
 const CONSENT_TEXT = "Želim prejemati e-novice Nakimera's o novostih, akcijah in ponudbah. Odjava je mogoča kadar koli.";
 async function subscribe(email: string, ime?: string) {
@@ -66,6 +67,8 @@ export default function App() {
   // Checkout State
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState(1);
+  const [orderResult, setOrderResult] = useState<any>(null);
+  const [orderError, setOrderError] = useState('');
   const [checkoutData, setCheckoutData] = useState({
     imePriimek: '',
     email: '',
@@ -223,49 +226,41 @@ export default function App() {
   const cartCodFee = checkoutData.nacinPlacila === 'povzetje' ? 1.50 : 0;
   const cartFinalPrice = cartTotalPrice + cartShippingCost + cartCodFee;
 
+  const isAdmin = user?.email === 'roki.furman@gmail.com';
+  const closeCheckout = () => { setIsCheckoutOpen(false); setCheckoutStep(1); setOrderResult(null); setOrderError(''); };
+
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsOrderSubmitting(true);
-    
-    const itemsHtml = cart.map(item => `<li>${item.quantity}x ${item.product.name} - ${parseFloat(item.product.price).toFixed(2)} €</li>`).join('');
-
-    const json = JSON.stringify({
-      access_key: "83434ec2-c44f-4b24-aa48-db94887c1932",
-      subject: "Novo naročilo - Nakimera's",
-      imePriimek: checkoutData.imePriimek,
-      email: checkoutData.email,
-      telefon: checkoutData.telefon,
-      dostava: `${checkoutData.ulica}, ${checkoutData.postnaSt} ${checkoutData.mesto}`,
-      nacinPlacila: checkoutData.nacinPlacila,
-      eNovice: newsOptIn ? 'DA' : 'ne',
-      znesekIzdelkov: cartTotalPrice.toFixed(2) + " €",
-      dostavaStrosek: cartShippingCost.toFixed(2) + " €",
-      dodatekPovzetje: cartCodFee.toFixed(2) + " €",
-      skupniZnesek: cartFinalPrice.toFixed(2) + " €",
-      izdelki: itemsHtml
-    });
-
+    setOrderError('');
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: json
-      });
-      const data = await res.json();
-      if (data.success) {
-        if (newsOptIn) await subscribe(checkoutData.email, checkoutData.imePriimek);
-        alert("Hvala za vaše naročilo! Uspešno smo ga prejeli.");
-        setCart([]);
-        setIsCheckoutOpen(false);
-        setCheckoutStep(1);
-      } else {
-        alert("Prišlo je do napake pri pošiljanju. Prosimo, poskusite znova.");
-      }
-    } catch (error) {
-      alert("Napaka v povezavi. Prosimo, poskusite znova.");
+      const { data: res, error } = await supabase.rpc('oddaj_narocilo', { p: {
+        ime: checkoutData.imePriimek, email: checkoutData.email, telefon: checkoutData.telefon,
+        ulica: checkoutData.ulica, posta: checkoutData.postnaSt, mesto: checkoutData.mesto,
+        nacin_placila: checkoutData.nacinPlacila,
+        postavke: cart.map(item => ({ id: item.product.id, kolicina: item.quantity })),
+      } });
+      if (error || !res) throw new Error(error?.message || 'Napaka');
+      const itemsHtml = (res.postavke as any[]).map(p => `${p.kolicina}x ${p.ime} (${p.sifra}) - ${Number(p.znesek).toFixed(2)} €`).join('\n');
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: "83434ec2-c44f-4b24-aa48-db94887c1932",
+          subject: `Novo naročilo ${res.stevilka} - Nakimera's (${checkoutData.nacinPlacila === 'nakazilo' ? 'NAKAZILO' : 'povzetje'})`,
+          stevilka: res.stevilka, imePriimek: checkoutData.imePriimek, email: checkoutData.email, telefon: checkoutData.telefon,
+          dostava: `${checkoutData.ulica}, ${checkoutData.postnaSt} ${checkoutData.mesto}`,
+          nacinPlacila: checkoutData.nacinPlacila === 'nakazilo' ? `Nakazilo (referenca ${res.referenca})` : 'Po povzetju',
+          eNovice: newsOptIn ? 'DA' : 'ne', izdelki: itemsHtml,
+          skupniZnesek: Number(res.skupaj).toFixed(2) + " €",
+          pregled: "https://nakimeras.com/admin",
+        }),
+      }).catch(() => {});
+      if (newsOptIn) subscribe(checkoutData.email, checkoutData.imePriimek);
+      setOrderResult({ ...res, nacin: checkoutData.nacinPlacila, ime: checkoutData.imePriimek, ulica: checkoutData.ulica, posta: checkoutData.postnaSt, mesto: checkoutData.mesto, email: checkoutData.email });
+      setCart([]);
+      setCheckoutStep(4);
+    } catch (err: any) {
+      setOrderError(/ponudbi/.test(err?.message || '') ? 'Eden od izdelkov ni več v ponudbi. Odstranite ga iz košarice in poskusite znova.' : 'Naročila ni bilo mogoče oddati. Poskusite znova ali nas pokličite na ' + SELLER.phone + '.');
     } finally {
       setIsOrderSubmitting(false);
     }
@@ -483,6 +478,8 @@ export default function App() {
           <Route path="/katalog" element={<CatalogPage products={products} wishlistIds={wishlistIds} toggleWishlist={toggleWishlist} addToCart={addToCart} />} />
           <Route path="/katalog/:category" element={<CatalogPage products={products} wishlistIds={wishlistIds} toggleWishlist={toggleWishlist} addToCart={addToCart} />} />
           <Route path="/izdelek/:id" element={<ProductPage products={products} wishlistIds={wishlistIds} toggleWishlist={toggleWishlist} addToCart={addToCart} />} />
+          <Route path="/moja-narocila" element={<MyOrdersPage user={user} onLogin={() => setShowAuthModal(true)} />} />
+          <Route path="/admin" element={<AdminOrdersPage user={user} isAdmin={isAdmin} onLogin={() => setShowAuthModal(true)} />} />
           <Route path="/pogoji" element={<LegalPage kind="pogoji" />} />
           <Route path="/zasebnost" element={<LegalPage kind="zasebnost" />} />
           <Route path="/piskotki" element={<LegalPage kind="piskotki" />} />
@@ -498,6 +495,7 @@ export default function App() {
           <div>
             <h4 className="text-white font-bold mb-3">Informacije</h4>
             <ul className="space-y-2">
+              <li><Link to="/moja-narocila" className="hover:text-white">Moja naročila</Link></li>
               <li><Link to="/pogoji" className="hover:text-white">Splošni pogoji in odstop od pogodbe</Link></li>
               <li><Link to="/zasebnost" className="hover:text-white">Politika zasebnosti</Link></li>
               <li><Link to="/piskotki" className="hover:text-white">Piškotki</Link></li>
@@ -610,14 +608,14 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-brown/50 backdrop-blur-md p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl p-6 md:p-8 w-full max-w-2xl shadow-2xl relative max-h-[95vh] overflow-y-auto">
             <button 
-              onClick={() => setIsCheckoutOpen(false)}
+              onClick={closeCheckout}
               className="absolute top-6 right-6 text-gray-400 hover:text-brand-orange transition-colors"
             >
               <X size={24} />
             </button>
             
             {/* Progress Bar */}
-            <div className="mb-8">
+            {checkoutStep < 4 && <div className="mb-8">
               <div className="flex items-center justify-center gap-4 md:gap-8">
                 {[1, 2, 3].map(step => (
                   <div key={step} className="flex flex-col items-center gap-2">
@@ -638,9 +636,26 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
 
-            <form onSubmit={checkoutStep === 3 ? handleCheckoutSubmit : (e) => { e.preventDefault(); setCheckoutStep(prev => prev + 1); }} className="space-y-6">
+            {checkoutStep === 4 && orderResult && (
+              <div className="space-y-5">
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-brand-olive/10 rounded-full flex items-center justify-center mx-auto mb-3"><CheckCircle size={34} className="text-brand-olive" /></div>
+                  <h3 className="text-2xl font-bold text-brand-brown">Hvala za naročilo!</h3>
+                  <p className="text-gray-600 mt-1">Številka naročila: <b className="text-brand-brown">{orderResult.stevilka}</b> · Skupaj: <b className="text-brand-orange">{Number(orderResult.skupaj).toFixed(2)} €</b></p>
+                </div>
+                {orderResult.nacin === 'nakazilo' ? (
+                  <PaymentInfo o={orderResult} />
+                ) : (
+                  <p className="bg-brand-beige/60 rounded-2xl p-4 text-sm text-brand-brown">Paket vam pošljemo po pošti, plačate ob prevzemu ({Number(orderResult.skupaj).toFixed(2)} €). Pred odpremo vas po potrebi pokličemo.</p>
+                )}
+                <p className="text-sm text-gray-500 text-center">{user ? <>Naročilo vidite v <Link to="/moja-narocila" onClick={closeCheckout} className="text-brand-olive underline">Moja naročila</Link>.</> : <>Shranite si številko naročila. Če se registrirate z {orderResult.email}, boste lahko naslednja naročila spremljali v »Moja naročila«.</>}</p>
+                <div className="text-center"><button onClick={closeCheckout} className="bg-brand-olive text-white px-8 py-3 rounded-xl font-bold">Zapri</button></div>
+              </div>
+            )}
+
+            {checkoutStep < 4 && <form onSubmit={checkoutStep === 3 ? handleCheckoutSubmit : (e) => { e.preventDefault(); setCheckoutStep(prev => prev + 1); }} className="space-y-6">
               
               {/* STEP 1: DOSTAVA */}
               {checkoutStep === 1 && (
@@ -698,11 +713,11 @@ export default function App() {
                       </div>
                     </label>
 
-                    <label className={`flex items-start gap-4 p-4 border rounded-2xl cursor-pointer transition-all ${checkoutData.nacinPlacila === 'kartica' ? 'border-brand-olive bg-brand-olive/5 ring-1 ring-brand-olive' : 'border-gray-200 hover:border-gray-300'}`}>
-                      <input type="radio" className="mt-1 flex-shrink-0" name="nacinPlacila" checked={checkoutData.nacinPlacila === 'kartica'} onChange={() => setCheckoutData({...checkoutData, nacinPlacila: 'kartica'})} />
+                    <label className={`flex items-start gap-4 p-4 border rounded-2xl cursor-pointer transition-all ${checkoutData.nacinPlacila === 'nakazilo' ? 'border-brand-olive bg-brand-olive/5 ring-1 ring-brand-olive' : 'border-gray-200 hover:border-gray-300'}`}>
+                      <input type="radio" className="mt-1 flex-shrink-0" name="nacinPlacila" checked={checkoutData.nacinPlacila === 'nakazilo'} onChange={() => setCheckoutData({...checkoutData, nacinPlacila: 'nakazilo'})} />
                       <div className="w-full">
-                        <div className="font-bold text-brand-brown">Kartično plačilo (Kmalu)</div>
-                        <p className="text-sm text-gray-500 mt-1 mb-4">Plačilo preko spleta.</p>
+                        <div className="font-bold text-brand-brown">Nakazilo na račun (UPN QR) – brez provizije</div>
+                        <p className="text-sm text-gray-500 mt-1">Po oddaji naročila dobite QR kodo za plačilo v bančni aplikaciji. Paket pošljemo po prejemu plačila.</p>
                       </div>
                     </label>
                   </div>
@@ -711,7 +726,7 @@ export default function App() {
                     <button type="button" onClick={() => setCheckoutStep(1)} className="px-6 py-3 rounded-xl font-bold text-brand-brown hover:bg-gray-100 transition-colors flex items-center gap-2">
                        <ChevronLeft size={20} /> Nazaj
                     </button>
-                    <button type="submit" className="bg-brand-olive text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-brown transition-colors flex items-center gap-2" disabled={checkoutData.nacinPlacila === 'kartica'}>
+                    <button type="submit" className="bg-brand-olive text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-brown transition-colors flex items-center gap-2" >
                        Naprej <ChevronRight size={20} />
                     </button>
                   </div>
@@ -736,7 +751,7 @@ export default function App() {
                       
                       <div className="mt-4 p-3 bg-brand-olive/5 rounded-xl border border-brand-olive/20">
                          <span className="text-sm font-bold text-brand-olive flex items-center gap-2"><Truck size={16}/> Način plačila:</span>
-                         <span className="text-sm text-brand-brown">{checkoutData.nacinPlacila === 'povzetje' ? 'Po povzetju' : 'Kartica'}</span>
+                         <span className="text-sm text-brand-brown">{checkoutData.nacinPlacila === 'povzetje' ? 'Po povzetju' : 'Nakazilo (UPN QR)'}</span>
                       </div>
                     </div>
                     
@@ -793,9 +808,10 @@ export default function App() {
                        {isOrderSubmitting ? 'Pošiljanje...' : 'Zaključi nakup'} <CheckCircle size={20} />
                     </button>
                   </div>
+                  {orderError && <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3">{orderError}</p>}
                 </div>
               )}
-            </form>
+            </form>}
           </div>
         </div>
       )}
@@ -816,6 +832,8 @@ export default function App() {
                <div>
                   <h2 className="text-2xl font-bold text-brand-brown mb-2">Vaš profil</h2>
                   <p className="text-sm text-gray-600 mb-6">Prijavljeni ste kot: <strong className="text-brand-olive">{user.email}</strong></p>
+                  <Link to="/moja-narocila" onClick={() => setShowAuthModal(false)} className="block w-full text-center bg-brand-olive text-white py-3 rounded-xl font-medium mb-3">Moja naročila</Link>
+                  {isAdmin && <Link to="/admin" onClick={() => setShowAuthModal(false)} className="block w-full text-center bg-brand-brown text-white py-3 rounded-xl font-medium mb-3">Upravljanje naročil (admin)</Link>}
                   
                   <button onClick={handleLogout} className="w-full bg-red-50 text-red-600 py-3 rounded-xl font-medium hover:bg-red-100 transition-colors shadow-sm cursor-pointer">
                     Odjava
@@ -946,11 +964,11 @@ export default function App() {
                       <p className="text-sm text-gray-500">Gotovina ali kartica ob prevzemu (+ 1,50 € provizija)</p>
                     </div>
                   </li>
-                  <li className="flex items-start gap-3 opacity-60">
-                    <div className="bg-gray-100 p-2 rounded-full mt-1 shrink-0"><CreditCard size={16} className="text-gray-400"/></div>
+                  <li className="flex items-start gap-3">
+                    <div className="bg-brand-olive/10 p-2 rounded-full mt-1 shrink-0"><CheckCircle size={16} className="text-brand-olive"/></div>
                     <div>
-                      <span className="font-medium text-gray-600">Kartično plačilo</span>
-                      <p className="text-sm text-gray-500">Kmalu na voljo</p>
+                      <span className="font-medium text-brand-brown">Nakazilo na račun (UPN QR)</span>
+                      <p className="text-sm text-gray-500">Brez provizije, paket pošljemo po prejemu plačila</p>
                     </div>
                   </li>
                 </ul>

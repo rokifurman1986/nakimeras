@@ -7,8 +7,12 @@ export const SELLER = {
   address: 'Slatina pri Ponikvi 36, 3232 Ponikva',
   email: 'roki.furman@gmail.com',
   phone: '+386 31 282 891',
-  maticna: '', // vpiši matično številko
-  davcna: '',  // vpiši davčno številko
+  street: 'Slatina pri Ponikvi 36',
+  city: '3232 Ponikva',
+  maticna: '9581863000',
+  davcna: '42086264',
+  iban: 'DE36 1001 1001 2641 3729 92',
+  bank: 'N26 Bank (BIC NTSBDEB1XXX)',
   vat: 'DDV ni obračunan na podlagi 1. odstavka 94. člena ZDDV-1.',
 };
 
@@ -43,7 +47,10 @@ function Terms() {
       <H>3. Naročilo in sklenitev pogodbe</H>
       <P>Pogodba je sklenjena, ko vam po oddaji naročila potrdimo naročilo po e-pošti ali telefonu. Če izdelka ni na zalogi, vas obvestimo in se dogovorimo za zamenjavo, kasnejšo dobavo ali preklic naročila. Pogodbo hranimo v elektronski obliki; na zahtevo vam jo pošljemo.</P>
       <H>4. Plačilo</H>
-      <L items={['Po povzetju (gotovina ali kartica ob prevzemu pri dostavljavcu), doplačilo 1,50 €.']} />
+      <L items={[
+        'Po povzetju (gotovina ali kartica ob prevzemu pri dostavljavcu), doplačilo 1,50 €.',
+        `Z nakazilom na TRR ${SELLER.iban} (${SELLER.bank}) z referenco iz potrditve naročila. Po oddaji naročila prejmete podatke za plačilo in QR kodo za bančno aplikacijo. Blago odpošljemo po prejemu plačila. Če plačila ne prejmemo v 5 delovnih dneh, naročilo prekličemo.`,
+      ]} />
       <H>5. Dostava</H>
       <L items={['Dostava po Sloveniji s Pošto Slovenije, praviloma v 1–3 delovnih dneh po potrditvi naročila.', 'Stroški dostave so 3,90 €, za naročila nad 49 € je dostava brezplačna.', 'Ob prevzemu preverite, ali je paket nepoškodovan. Poškodbe nam sporočite čim prej, najbolje s fotografijo.']} />
       <H>6. Odstop od pogodbe (14 dni)</H>
@@ -71,7 +78,7 @@ function Privacy() {
         <><b>Naročila:</b> ime in priimek, naslov, e-pošta, telefon, naročeni izdelki. Namen: izvedba naročila in dostava (pogodba). Podatke za račune hranimo toliko časa, kot zahteva zakon (10 let).</>,
         <><b>E-novice in Nakimera's Club:</b> e-pošta in po želji ime. Namen: obvestila o novostih, akcijah in ponudbah (vaša privolitev). Hranimo do odjave.</>,
         <><b>Zahteva za klic:</b> ime, telefon, želen čas klica. Namen: da vas pokličemo. Hranimo do 1 leta.</>,
-        <><b>Uporabniški račun:</b> e-pošta in seznam priljubljenih izdelkov. Hranimo, dokler račun ne izbrišete.</>,
+        <><b>Uporabniški račun:</b> e-pošta, seznam priljubljenih izdelkov in pregled vaših naročil. Hranimo, dokler račun ne izbrišete.</>,
       ]} />
       <H>Kdo še obdeluje podatke (obdelovalci)</H>
       <L items={[
