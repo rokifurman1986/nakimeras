@@ -4,7 +4,7 @@ const ANIMALS: Record<string, string> = { dog: 'Psi', cat: 'Mačke', small_anima
 const ROUTES: Record<string, string> = { psi: 'dog', macke: 'cat', male_zivali: 'small_animal', ptice: 'bird', teraristika: 'reptile', akvaristika: 'fish' };
 const PAGE = 48;
 import { Heart, ShoppingCart } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 interface CatalogPageProps {
   products: any[];
@@ -15,6 +15,8 @@ interface CatalogPageProps {
 
 export default function CatalogPage({ products, wishlistIds, toggleWishlist, addToCart }: CatalogPageProps) {
   const { category } = useParams<{ category: string }>();
+  const [sp] = useSearchParams();
+  const znamka = sp.get('znamka');
   
   const [filterAnimal, setFilterAnimal] = useState<string>('all');
   const [filterBrand, setFilterBrand] = useState<string>('all');
@@ -22,9 +24,9 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
 
   useEffect(() => {
     setFilterAnimal(ROUTES[category || ''] || 'all');
-    setFilterBrand('all');
+    setFilterBrand(znamka || 'all');
     setFilterSubcategory('all');
-  }, [category]);
+  }, [category, znamka]);
 
   const [query, setQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);

@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ShoppingCart, User, Search, MapPin, Heart, Menu, Phone, ChevronRight, ChevronLeft, X, Minus, Plus, CreditCard, Truck, CheckCircle } from 'lucide-react';
+import { ShoppingCart, User, Search, MapPin, Heart, Menu, Phone, ChevronRight, ChevronLeft, X, Minus, Plus, CreditCard, Truck, CheckCircle, ChevronDown } from 'lucide-react';
 import { Routes, Route, Link, useNavigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
 import HomePage from './pages/HomePage';
@@ -30,6 +30,7 @@ const BRANDS = [
 
 export default function App() {
   const [activeMenu, setActiveMenu] = useState<boolean>(false);
+  const [openCat, setOpenCat] = useState<string | null>(null);
   const [showCallForm, setShowCallForm] = useState<boolean>(false);
   const [showDeliveryModal, setShowDeliveryModal] = useState<boolean>(false);
   const [showContactModal, setShowContactModal] = useState<boolean>(false);
@@ -433,28 +434,33 @@ export default function App() {
           {/* Mega Menu Dropdown */}
           {activeMenu && (
             <div 
-              className="absolute top-[100%] left-4 w-64 bg-white shadow-xl rounded-b-xl border border-gray-100 py-4 z-50 text-brand-brown"
+              className="absolute top-[100%] left-4 w-72 max-w-[calc(100vw-2rem)] bg-white shadow-xl rounded-b-xl border border-gray-100 py-4 z-50 text-brand-brown"
               onMouseEnter={() => setActiveMenu(true)}
               onMouseLeave={() => setActiveMenu(false)}
             >
-              {products.some(p => p.category === 'dog') && (
-                <Link to="/katalog/psi" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Psi</Link>
-              )}
-              {products.some(p => p.category === 'cat') && (
-                <Link to="/katalog/macke" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Mačke</Link>
-              )}
-              {products.some(p => p.category === 'small_animal') && (
-                <Link to="/katalog/male_zivali" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Male živali</Link>
-              )}
-              {products.some(p => p.category === 'bird') && (
-                <Link to="/katalog/ptice" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Ptice</Link>
-              )}
-              {products.some(p => p.category === 'reptile') && (
-                <Link to="/katalog/teraristika" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Teraristika</Link>
-              )}
-              {products.some(p => p.category === 'fish') && (
-                <Link to="/katalog/akvaristika" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Akvaristika</Link>
-              )}
+              {[['psi','Psi','dog'],['macke','Mačke','cat'],['male_zivali','Male živali','small_animal'],['ptice','Ptice','bird'],['teraristika','Teraristika','reptile'],['akvaristika','Akvaristika','fish']].filter(c => products.some(p => p.category === c[2])).map(c => {
+                const open = openCat === c[2];
+                const brands = open ? Object.entries(products.filter(p => p.category === c[2] && p.brand).reduce((m: any, p) => { m[p.brand] = (m[p.brand] || 0) + 1; return m; }, {})).sort((a: any, b: any) => a[0].localeCompare(b[0], 'sl')) : [];
+                return (
+                  <div key={c[0]}>
+                    <div className="flex items-center hover:bg-brand-beige">
+                      <Link to={`/katalog/${c[0]}`} onClick={() => { setActiveMenu(false); setOpenCat(null); }} className="flex-1 px-6 py-2 hover:text-brand-olive font-medium transition-colors">{c[1]}</Link>
+                      <button type="button" aria-label={`Znamke – ${c[1]}`} aria-expanded={open} onClick={(e) => { e.preventDefault(); setOpenCat(open ? null : c[2]); }} className="px-4 py-2 text-brand-olive hover:text-brand-brown">
+                        <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                      </button>
+                    </div>
+                    {open && (
+                      <div className="max-h-72 overflow-y-auto bg-brand-light border-y border-brand-beige py-1">
+                        {brands.map(([b, n]: any) => (
+                          <Link key={b} to={`/katalog/${c[0]}?znamka=${encodeURIComponent(b)}`} onClick={() => { setActiveMenu(false); setOpenCat(null); }} className="flex justify-between gap-3 pl-9 pr-5 py-1.5 text-sm hover:text-brand-olive hover:bg-white">
+                            <span>{b}</span><span className="text-gray-400">{n}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 
