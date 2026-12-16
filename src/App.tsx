@@ -317,7 +317,7 @@ export default function App() {
           
           {/* Custom Logo Replacement matching the user's uploaded logo */}
           <Link to="/" className="flex-shrink-0 flex flex-col items-center cursor-pointer group">
-            <img src="/logo.png" alt="Nakimera's Logo" className="max-h-[80px] w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
+            <img src="/nakimeras-logo.png" alt="Nakimera's Logo" className="max-h-[80px] w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
           </Link>
 
           {/* Location & Free Shipping Info above search */}
