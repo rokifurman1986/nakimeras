@@ -85,7 +85,7 @@ export default function HomePage({ products, wishlistIds, toggleWishlist, addToC
           {productOfTheDay ? (
             <Link to={`/izdelek/${productOfTheDay.id}`} className="flex-1 flex justify-center items-center mb-6 group cursor-pointer relative">
                <div className="absolute inset-0 bg-brand-beige/40 rounded-full scale-0 group-hover:scale-110 transition-transform duration-300"></div>
-              <img src={productOfTheDay.image_url || "https://placehold.co/300x300"} alt="Izdelek" className="h-48 object-contain mix-blend-multiply relative z-10 group-hover:rotate-2 transition-transform" />
+              <img src={productOfTheDay.image_url || "/nakimeras-logo.png"} alt="Izdelek" className="h-48 object-contain mix-blend-multiply relative z-10 group-hover:rotate-2 transition-transform" />
             </Link>
           ) : (
             <div className="flex-1 flex justify-center items-center mb-6" />
@@ -135,7 +135,7 @@ export default function HomePage({ products, wishlistIds, toggleWishlist, addToC
                 </button>
                 
                 <Link to={`/izdelek/${product.id}`} className="block h-36 mb-4 relative overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                  <img src={product.image_url || "https://placehold.co/300x300"} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
+                  <img src={product.image_url || "/nakimeras-logo.png"} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
                 </Link>
 
                 <div className="flex flex-col flex-1">

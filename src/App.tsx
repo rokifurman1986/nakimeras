@@ -327,17 +327,17 @@ export default function App() {
       </div>
 
       {/* Header (Beige) */}
-      <header className="bg-brand-beige py-6 relative z-30">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-8">
+      <header className="bg-brand-beige py-3 md:py-6 relative z-30">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-3 md:gap-8">
           
           {/* Custom Logo Replacement matching the user's uploaded logo */}
           <Link to="/" className="flex-shrink-0 flex flex-col items-center cursor-pointer group">
-            <img src="/nakimeras-logo.png" alt="Nakimera's Logo" className="max-h-[80px] w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
+            <img src="/nakimeras-logo.png" alt="Nakimera's Logo" className="max-h-[56px] md:max-h-[80px] w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
           </Link>
 
           {/* Location & Free Shipping Info above search */}
-          <div className="flex-1 flex flex-col gap-2 max-w-3xl ml-4">
-            <div className="text-xs text-brand-brown/80 flex gap-4 ml-4 font-medium">
+          <div className="order-last md:order-none w-full md:w-auto md:flex-1 flex flex-col gap-2 max-w-3xl md:ml-4">
+            <div className="text-xs text-brand-brown/80 hidden md:flex gap-4 ml-4 font-medium">
               <span>Brezplačna dostava od 49 €*</span>
             </div>
             
@@ -362,7 +362,7 @@ export default function App() {
                   {filteredProducts.length > 0 ? (
                     filteredProducts.map(product => (
                       <Link key={product.id} to={`/izdelek/${product.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-brand-beige transition-colors border-b border-gray-50 last:border-0" onClick={() => setIsSearchOpen(false)}>
-                         <img src={product.image_url || "https://placehold.co/100x100?text=Nakimera%27s"} alt={product.name} className="w-12 h-12 object-cover rounded-md" />
+                         <img src={product.image_url || "/nakimeras-logo.png"} alt={product.name} className="w-12 h-12 object-cover rounded-md" />
                          <div className="flex-1">
                            <h4 className="text-sm font-medium text-brand-brown">{product.name}</h4>
                            <p className="text-xs text-gray-500 line-clamp-1">{product.description}</p>
@@ -387,7 +387,7 @@ export default function App() {
           </div>
 
           {/* User Actions */}
-          <div className="flex items-center gap-6 text-brand-brown shrink-0">
+          <div className="flex items-center gap-4 md:gap-6 text-brand-brown shrink-0">
             <button onClick={() => setShowAuthModal(true)} className="hover:text-brand-orange transition-colors" aria-label="Profil"><User size={24} strokeWidth={1.5} /></button>
             <button className="hover:text-brand-orange transition-colors relative" aria-label="Priljubljene">
                <Heart size={24} strokeWidth={1.5} />
@@ -400,9 +400,9 @@ export default function App() {
             
             <button 
               onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-3 bg-white px-5 py-3 rounded-full shadow-sm hover:shadow-md hover:text-brand-olive transition-all border border-brand-beige group relative"
+              className="flex items-center gap-3 bg-white px-3 md:px-5 py-2.5 md:py-3 rounded-full shadow-sm hover:shadow-md hover:text-brand-olive transition-all border border-brand-beige group relative"
             >
-              <span className="text-sm font-medium">Košarica {cartTotalItems > 0 ? `(${cartTotalItems})` : 'je prazna'}</span>
+              <span className="hidden sm:inline text-sm font-medium">Košarica {cartTotalItems > 0 ? `(${cartTotalItems})` : 'je prazna'}</span>
               <ShoppingCart size={22} strokeWidth={1.5} className="group-hover:scale-110 transition-transform" />
               {cartTotalItems > 0 && (
                  <span className="absolute -top-2 -right-2 bg-brand-orange text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
@@ -416,12 +416,12 @@ export default function App() {
 
       {/* Main Navigation (White) */}
       <nav className="bg-white border-b border-gray-100 shadow-sm relative z-20">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-8">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-4 md:gap-8">
           
           {/* Catalog Button */}
           <Link 
             to="/katalog"
-            className="flex items-center gap-3 bg-brand-olive text-white px-8 py-4 rounded-b-xl hover:bg-brand-olive-hover transition-colors font-medium relative -top-1 shadow-md"
+            className="shrink-0 flex items-center gap-3 bg-brand-olive text-white px-5 md:px-8 py-3 md:py-4 rounded-b-xl hover:bg-brand-olive-hover transition-colors font-medium relative -top-1 shadow-md"
             onMouseEnter={() => setActiveMenu(true)}
             onMouseLeave={() => setActiveMenu(false)}
           >
@@ -458,14 +458,19 @@ export default function App() {
           )}
 
           {/* Links */}
-          <div className="flex items-center gap-8 text-brand-brown font-medium flex-1">
+          <div className="flex md:hidden items-center gap-2 overflow-x-auto hide-scrollbar py-2 flex-1 min-w-0 text-sm font-medium text-brand-brown">
+            {[['psi','Psi','dog'],['macke','Mačke','cat'],['male_zivali','Male živali','small_animal'],['ptice','Ptice','bird'],['teraristika','Teraristika','reptile'],['akvaristika','Akvaristika','fish']].filter(c => products.some(p => p.category === c[2])).map(c => (
+              <Link key={c[0]} to={`/katalog/${c[0]}`} className="whitespace-nowrap px-3 py-1.5 rounded-full bg-brand-beige">{c[1]}</Link>
+            ))}
+          </div>
+          <div className="hidden md:flex items-center gap-8 text-brand-brown font-medium flex-1">
             <a href="#" className="hover:text-brand-olive transition-colors">Nove pošiljke</a>
             <a href="#" className="hover:text-brand-olive transition-colors">Znamke</a>
             <a href="#" className="hover:text-brand-olive transition-colors">Blog Nakimera's</a>
             <a href="#" className="text-brand-orange hover:opacity-80 transition-opacity">Akcije %</a>
           </div>
 
-          <a href="#" className="text-gray-400 text-sm flex items-center gap-1 hover:text-brand-olive transition-colors">
+          <a href="#" className="hidden lg:flex text-gray-400 text-sm items-center gap-1 hover:text-brand-olive transition-colors">
             Sledite naročilu <MapPin size={16} />
           </a>
         </div>
@@ -549,7 +554,7 @@ export default function App() {
               ) : (
                 cart.map(item => (
                   <div key={item.product.id} className="flex gap-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0">
-                    <img src={item.product.image_url || "https://placehold.co/100x100?text=Nakimera%27s"} alt={item.product.name} className="w-20 h-20 object-contain rounded-xl bg-gray-50 p-2" />
+                    <img src={item.product.image_url || "/nakimeras-logo.png"} alt={item.product.name} className="w-20 h-20 object-contain rounded-xl bg-gray-50 p-2" />
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
                         <h4 className="text-sm font-medium text-brand-brown line-clamp-2">{item.product.name}</h4>

@@ -27,6 +27,7 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
   }, [category]);
 
   const [query, setQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
   const [visible, setVisible] = useState(PAGE);
   useEffect(() => { setVisible(PAGE); window.scrollTo(0, 0); }, [filterAnimal, filterBrand, filterSubcategory, query]);
 
@@ -54,10 +55,13 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
   };
 
   return (
-    <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-8 relative">
-      <div className="flex flex-col lg:flex-row gap-8 mb-16">
+    <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-4 md:py-8 relative">
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 mb-16">
         {/* Filter Sidebar */}
-        <div className="w-full lg:w-64 flex-shrink-0 space-y-8">
+        <button onClick={() => setShowFilters(v => !v)} className="lg:hidden w-full flex items-center justify-between bg-white border border-brand-beige rounded-2xl px-5 py-3 font-bold text-brand-brown">
+          <span>Filtri{(filterAnimal !== 'all' || filterBrand !== 'all') ? ' (vklopljeni)' : ''}</span><span>{showFilters ? '▲' : '▼'}</span>
+        </button>
+        <div className={`${showFilters ? 'block' : 'hidden'} lg:block w-full lg:w-64 flex-shrink-0 space-y-8`}>
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-brand-brown">Filtri</h3>
@@ -151,7 +155,7 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
                   
                   {/* Image */}
                   <Link to={`/izdelek/${product.id}`} className="block h-36 mb-4 mt-2 relative overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                    <img loading="lazy" src={product.image_url || "https://placehold.co/300x300?text=Nakimera%27s"} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
+                    <img loading="lazy" src={product.image_url || "/nakimeras-logo.png"} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
                   </Link>
 
                   {/* Content */}

@@ -40,7 +40,7 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
           </button>
           
           <img 
-            src={product.image_url || "https://placehold.co/600x600?text=Nakimera%27s"} 
+            src={product.image_url || "/nakimeras-logo.png"} 
             alt={product.name} 
             className="w-full max-w-[500px] h-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
           />
