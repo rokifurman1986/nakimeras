@@ -1,4 +1,8 @@
 import React, { useState, useEffect } from 'react';
+
+const ANIMALS: Record<string, string> = { dog: 'Psi', cat: 'Mačke', small_animal: 'Male živali', bird: 'Ptice', reptile: 'Teraristika', fish: 'Akvaristika' };
+const ROUTES: Record<string, string> = { psi: 'dog', macke: 'cat', male_zivali: 'small_animal', ptice: 'bird', teraristika: 'reptile', akvaristika: 'fish' };
+const PAGE = 48;
 import { Heart, ShoppingCart } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
@@ -12,29 +16,33 @@ interface CatalogPageProps {
 export default function CatalogPage({ products, wishlistIds, toggleWishlist, addToCart }: CatalogPageProps) {
   const { category } = useParams<{ category: string }>();
   
-  const [filterAnimal, setFilterAnimal] = useState<'all' | 'dog' | 'cat'>('all');
+  const [filterAnimal, setFilterAnimal] = useState<string>('all');
   const [filterBrand, setFilterBrand] = useState<string>('all');
   const [filterSubcategory, setFilterSubcategory] = useState<string>('all');
 
   useEffect(() => {
-    if (category === 'psi') {
-      setFilterAnimal('dog');
-    } else if (category === 'macke') {
-      setFilterAnimal('cat');
-    } else {
-      setFilterAnimal('all');
-    }
+    setFilterAnimal(ROUTES[category || ''] || 'all');
+    setFilterBrand('all');
+    setFilterSubcategory('all');
   }, [category]);
 
+  const [query, setQuery] = useState('');
+  const [visible, setVisible] = useState(PAGE);
+  useEffect(() => { setVisible(PAGE); window.scrollTo(0, 0); }, [filterAnimal, filterBrand, filterSubcategory, query]);
+
   const gridProducts = products.filter(p => {
-    if (filterAnimal !== 'all' && !p.category.includes(filterAnimal)) return false;
+    if (filterAnimal !== 'all' && p.category !== filterAnimal) return false;
     if (filterBrand !== 'all' && p.brand !== filterBrand) return false;
     if (filterSubcategory !== 'all' && p.subcategory !== filterSubcategory) return false;
+    if (query && !String(p.name).toLowerCase().includes(query.toLowerCase())) return false;
     return true;
   });
 
+  const animals = Object.keys(ANIMALS).filter(a => products.some(p => p.category === a));
+  const brands = Array.from(new Set(products.filter(p => filterAnimal === 'all' || p.category === filterAnimal).map(p => p.brand).filter(Boolean))).sort((a: any, b: any) => a.localeCompare(b, 'sl'));
+
   const availableSubcategories = Array.from(new Set(products.filter(p => {
-     if (filterAnimal !== 'all' && !p.category.includes(filterAnimal)) return false;
+     if (filterAnimal !== 'all' && p.category !== filterAnimal) return false;
      if (filterBrand !== 'all' && p.brand !== filterBrand) return false;
      return !!p.subcategory;
   }).map(p => p.subcategory))).sort();
@@ -64,13 +72,13 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
             <div className="mb-6">
               <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Žival</h4>
               <div className="flex flex-col gap-2">
-                {['all', 'dog', 'cat'].map(animal => (
+                {['all', ...animals].map(animal => (
                   <button 
                     key={animal}
-                    onClick={() => { setFilterAnimal(animal as any); setFilterSubcategory('all'); }}
+                    onClick={() => { setFilterAnimal(animal); setFilterSubcategory('all'); setFilterBrand('all'); }}
                     className={`text-left px-4 py-2 rounded-xl text-sm font-medium transition-colors ${filterAnimal === animal ? 'bg-brand-olive text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}
                   >
-                    {animal === 'all' ? 'Vse živali' : animal === 'dog' ? 'Psi' : 'Mačke'}
+                    {animal === 'all' ? 'Vse živali' : ANIMALS[animal]}
                   </button>
                 ))}
               </div>
@@ -79,8 +87,8 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
             {/* Brand Filter */}
             <div className="mb-6">
               <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Znamka</h4>
-              <div className="flex flex-col gap-2">
-                {['all', 'Wanpy', 'MIAMOR', 'Farmina', 'Farmina N&D', 'Farmina Vet Life', 'Farmina Ecopet', 'Farmina Cibau', 'Farmina Fun Cat', 'Farmina Fun Dog', 'RINTI', 'Brit Premium', 'Brit Care', 'Brit Fresh', 'Brit', 'VetaPro', 'Alpha Spirit', 'Josera'].map(brand => (
+              <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pr-1">
+                {['all', ...brands].map((brand: any) => (
                   <button 
                     key={brand}
                     onClick={() => setFilterBrand(brand)}
@@ -96,6 +104,7 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
 
         {/* Product Grid */}
         <div className="flex-1">
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Išči po imenu izdelka …" className="w-full mb-6 px-5 py-3 rounded-full bg-white border border-brand-beige focus:border-brand-olive/40 focus:outline-none text-sm text-brand-brown" />
           {availableSubcategories.length > 0 && (
             <div className="mb-8 overflow-x-auto hide-scrollbar">
               <div className="flex gap-2">
@@ -106,7 +115,7 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
                   Vse ({gridProducts.length})
                 </button>
                 {availableSubcategories.map(sub => {
-                  const count = products.filter(p => p.subcategory === sub && (filterAnimal === 'all' || p.category.includes(filterAnimal)) && (filterBrand === 'all' || p.brand === filterBrand)).length;
+                  const count = products.filter(p => p.subcategory === sub && (filterAnimal === 'all' || p.category === filterAnimal) && (filterBrand === 'all' || p.brand === filterBrand)).length;
                   return (
                     <button 
                       key={sub}
@@ -125,11 +134,11 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
             {gridProducts.length === 0 ? (
               <div className="col-span-full py-12 text-center text-gray-500">Za izbrane filtre ni izdelkov.</div>
             ) : (
-              gridProducts.map(product => (
+              gridProducts.slice(0, visible).map(product => (
                 <div key={product.id} className="bg-white rounded-3xl p-5 border border-brand-beige shadow-sm hover:shadow-md hover:border-brand-olive/30 transition-all group flex flex-col relative h-[360px]">
                   {/* Category Badge */}
                   <div className="absolute top-4 left-4 z-20 bg-brand-light text-brand-brown text-[10px] uppercase font-bold px-2 py-1 rounded border border-brand-beige shadow-sm">
-                    {product.category}
+                    {ANIMALS[product.category] || product.category}
                   </div>
 
                   {/* Wishlist Button */}
@@ -142,7 +151,7 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
                   
                   {/* Image */}
                   <Link to={`/izdelek/${product.id}`} className="block h-36 mb-4 mt-2 relative overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                    <img src={product.image_url || "https://placehold.co/300x300"} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
+                    <img loading="lazy" src={product.image_url || "https://placehold.co/300x300?text=Nakimera%27s"} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
                   </Link>
 
                   {/* Content */}
@@ -164,6 +173,13 @@ export default function CatalogPage({ products, wishlistIds, toggleWishlist, add
               ))
             )}
           </div>
+          {gridProducts.length > visible && (
+            <div className="text-center mt-10">
+              <button onClick={() => setVisible(v => v + PAGE)} className="bg-brand-olive text-white px-8 py-3 rounded-full font-medium hover:bg-brand-brown transition-colors">
+                Prikaži več ({gridProducts.length - visible} še)
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

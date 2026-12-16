@@ -40,7 +40,7 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
           </button>
           
           <img 
-            src={product.image_url || "https://placehold.co/600x600"} 
+            src={product.image_url || "https://placehold.co/600x600?text=Nakimera%27s"} 
             alt={product.name} 
             className="w-full max-w-[500px] h-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
           />
@@ -53,7 +53,7 @@ export default function ProductPage({ products, wishlistIds, toggleWishlist, add
               {product.brand || product.category}
             </span>
             <h1 className="text-3xl md:text-5xl font-bold text-brand-brown leading-tight mb-4">{product.name}</h1>
-            <p className="text-lg text-gray-500 mb-8 leading-relaxed">{product.description}</p>
+            <p className="text-base text-gray-500 mb-8 leading-relaxed whitespace-pre-line max-h-[50vh] overflow-y-auto">{product.description}</p>
             
             <div className="flex items-end gap-4 mb-10">
               <span className="text-5xl font-black text-brand-orange">{Number(product.price).toFixed(2)} €</span>

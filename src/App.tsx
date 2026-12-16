@@ -7,7 +7,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, User, Search, MapPin, Heart, Menu, Phone, ChevronRight, ChevronLeft, X, Minus, Plus, CreditCard, Truck, CheckCircle } from 'lucide-react';
 import { Routes, Route, Link, useNavigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
-import { FALLBACK_PRODUCTS } from './data/products';
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import ProductPage from './pages/ProductPage';
@@ -72,13 +71,17 @@ export default function App() {
   const [isOrderSubmitting, setIsOrderSubmitting] = useState(false);
   
   // Products State
-  const [products, setProducts] = useState<any[]>(FALLBACK_PRODUCTS);
+  const [products, setProducts] = useState<any[]>([]);
 
   const fetchProducts = async () => {
-    const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
-    if (data && data.length > 0 && !error) {
-      setProducts(data);
+    const all: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from('products').select('*').order('name', { ascending: true }).range(from, from + 999);
+      if (error || !data) break;
+      all.push(...data);
+      if (data.length < 1000) break;
     }
+    if (all.length > 0) setProducts(all);
   };
 
   useEffect(() => {
@@ -344,7 +347,7 @@ export default function App() {
                   {filteredProducts.length > 0 ? (
                     filteredProducts.map(product => (
                       <Link key={product.id} to={`/izdelek/${product.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-brand-beige transition-colors border-b border-gray-50 last:border-0" onClick={() => setIsSearchOpen(false)}>
-                         <img src={product.image_url} alt={product.name} className="w-12 h-12 object-cover rounded-md" />
+                         <img src={product.image_url || "https://placehold.co/100x100?text=Nakimera%27s"} alt={product.name} className="w-12 h-12 object-cover rounded-md" />
                          <div className="flex-1">
                            <h4 className="text-sm font-medium text-brand-brown">{product.name}</h4>
                            <p className="text-xs text-gray-500 line-clamp-1">{product.description}</p>
@@ -438,6 +441,9 @@ export default function App() {
               {products.some(p => p.category === 'reptile') && (
                 <Link to="/katalog/teraristika" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Teraristika</Link>
               )}
+              {products.some(p => p.category === 'fish') && (
+                <Link to="/katalog/akvaristika" onClick={() => setActiveMenu(false)} className="block px-6 py-2 hover:bg-brand-beige hover:text-brand-olive cursor-pointer font-medium transition-colors">Akvaristika</Link>
+              )}
             </div>
           )}
 
@@ -491,7 +497,7 @@ export default function App() {
               ) : (
                 cart.map(item => (
                   <div key={item.product.id} className="flex gap-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0">
-                    <img src={item.product.image_url} alt={item.product.name} className="w-20 h-20 object-contain rounded-xl bg-gray-50 p-2" />
+                    <img src={item.product.image_url || "https://placehold.co/100x100?text=Nakimera%27s"} alt={item.product.name} className="w-20 h-20 object-contain rounded-xl bg-gray-50 p-2" />
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
                         <h4 className="text-sm font-medium text-brand-brown line-clamp-2">{item.product.name}</h4>

@@ -18,8 +18,11 @@ interface HomePageProps {
 }
 
 export default function HomePage({ products, wishlistIds, toggleWishlist, addToCart }: HomePageProps) {
-  const featuredProducts = products.slice(0, 8);
-  const productOfTheDay = products[0];
+  const pool = products.filter(p => p.image_url && !String(p.name).startsWith('D.'));
+  const day = Math.floor(Date.now() / 86400000);
+  const step = Math.max(1, Math.floor(pool.length / 8));
+  const featuredProducts = pool.length ? Array.from({ length: Math.min(8, pool.length) }, (_, i) => pool[(day * 7 + i * step) % pool.length]) : [];
+  const productOfTheDay = pool.length ? pool[(day * 13) % pool.length] : products[0];
 
   return (
     <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-8 relative">
