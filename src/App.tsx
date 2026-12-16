@@ -12,6 +12,7 @@ import CatalogPage from './pages/CatalogPage';
 import ProductPage from './pages/ProductPage';
 import LegalPage, { SELLER } from './pages/LegalPage';
 import { MyOrdersPage, AdminOrdersPage, PaymentInfo } from './pages/OrdersPages';
+import { postnina, tezaKosarice, BREZPLACNA_NAD, CENIK_POSTNINE } from './lib/postnina';
 
 const CONSENT_TEXT = "Želim prejemati e-novice Nakimera's o novostih, akcijah in ponudbah. Odjava je mogoča kadar koli.";
 async function subscribe(email: string, ime?: string) {
@@ -76,7 +77,7 @@ export default function App() {
     ulica: '',
     postnaSt: '',
     mesto: '',
-    nacinPlacila: 'povzetje',
+    nacinPlacila: 'nakazilo',
     kartica: {
       stevilka: '',
       ime: '',
@@ -222,8 +223,9 @@ export default function App() {
 
   const cartTotalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   const cartTotalPrice = cart.reduce((acc, item) => acc + (parseFloat(item.product.price) * item.quantity), 0);
-  const cartShippingCost = cartTotalPrice >= 49 ? 0 : 3.90;
-  const cartCodFee = checkoutData.nacinPlacila === 'povzetje' ? 1.50 : 0;
+  const cartWeight = tezaKosarice(cart);
+  const cartShippingCost = postnina(cartWeight, cartTotalPrice);
+  const cartCodFee = 0;
   const cartFinalPrice = cartTotalPrice + cartShippingCost + cartCodFee;
 
   const isAdmin = user?.email === 'roki.furman@gmail.com';
@@ -246,10 +248,10 @@ export default function App() {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: "83434ec2-c44f-4b24-aa48-db94887c1932",
-          subject: `Novo naročilo ${res.stevilka} - Nakimera's (${checkoutData.nacinPlacila === 'nakazilo' ? 'NAKAZILO' : 'povzetje'})`,
+          subject: `Novo naročilo ${res.stevilka} - Nakimera's (nakazilo, ${Number(res.skupaj).toFixed(2)} €)`,
           stevilka: res.stevilka, imePriimek: checkoutData.imePriimek, email: checkoutData.email, telefon: checkoutData.telefon,
           dostava: `${checkoutData.ulica}, ${checkoutData.postnaSt} ${checkoutData.mesto}`,
-          nacinPlacila: checkoutData.nacinPlacila === 'nakazilo' ? `Nakazilo (referenca ${res.referenca})` : 'Po povzetju',
+          nacinPlacila: `Nakazilo (referenca ${res.referenca})`, dostava_opis: `${res.dostava_opis} – ${Number(res.dostava).toFixed(2)} €`,
           eNovice: newsOptIn ? 'DA' : 'ne', izdelki: itemsHtml,
           skupniZnesek: Number(res.skupaj).toFixed(2) + " €",
           pregled: "https://nakimeras.com/admin",
@@ -333,7 +335,7 @@ export default function App() {
           {/* Location & Free Shipping Info above search */}
           <div className="order-last md:order-none w-full md:w-auto md:flex-1 flex flex-col gap-2 max-w-3xl md:ml-4">
             <div className="text-xs text-brand-brown/80 hidden md:flex gap-4 ml-4 font-medium">
-              <span>Brezplačna dostava od 49 €*</span>
+              <span>Brezplačna dostava nad {BREZPLACNA_NAD} €</span>
             </div>
             
             {/* Search Bar */}
@@ -581,11 +583,11 @@ export default function App() {
                 </div>
                 <div className="flex justify-between items-center mb-4 text-sm text-gray-600">
                   <span>Pričakovana dostava:</span>
-                  <span>{cartTotalPrice >= 49 ? 'Brezplačno' : '3,90 €'}</span>
+                  <span>{cartShippingCost > 0 ? `${cartShippingCost.toFixed(2)} € (${cartWeight.toFixed(1).replace('.', ',')} kg)` : 'Brezplačno'}</span>
                 </div>
                 <div className="flex justify-between items-center mb-6 text-xl font-bold text-brand-brown">
                   <span>Skupaj:</span>
-                  <span className="text-brand-orange">{(cartTotalPrice + (cartTotalPrice >= 49 ? 0 : 3.9)).toFixed(2)} €</span>
+                  <span className="text-brand-orange">{(cartTotalPrice + cartShippingCost).toFixed(2)} €</span>
                 </div>
                 
                 <button 
@@ -705,14 +707,6 @@ export default function App() {
                   </h3>
                   
                   <div className="space-y-4 mb-8">
-                    <label className={`flex items-start gap-4 p-4 border rounded-2xl cursor-pointer transition-all ${checkoutData.nacinPlacila === 'povzetje' ? 'border-brand-olive bg-brand-olive/5 ring-1 ring-brand-olive' : 'border-gray-200 hover:border-gray-300'}`}>
-                      <input type="radio" className="mt-1 flex-shrink-0" name="nacinPlacila" checked={checkoutData.nacinPlacila === 'povzetje'} onChange={() => setCheckoutData({...checkoutData, nacinPlacila: 'povzetje'})} />
-                      <div>
-                        <div className="font-bold text-brand-brown">Po povzetju z gotovino / kartico</div>
-                        <p className="text-sm text-gray-500 mt-1">Plačilo ob prevzemu. Velja doplačilo 1,50 € za provizijo poštne službe.</p>
-                      </div>
-                    </label>
-
                     <label className={`flex items-start gap-4 p-4 border rounded-2xl cursor-pointer transition-all ${checkoutData.nacinPlacila === 'nakazilo' ? 'border-brand-olive bg-brand-olive/5 ring-1 ring-brand-olive' : 'border-gray-200 hover:border-gray-300'}`}>
                       <input type="radio" className="mt-1 flex-shrink-0" name="nacinPlacila" checked={checkoutData.nacinPlacila === 'nakazilo'} onChange={() => setCheckoutData({...checkoutData, nacinPlacila: 'nakazilo'})} />
                       <div className="w-full">
@@ -751,7 +745,7 @@ export default function App() {
                       
                       <div className="mt-4 p-3 bg-brand-olive/5 rounded-xl border border-brand-olive/20">
                          <span className="text-sm font-bold text-brand-olive flex items-center gap-2"><Truck size={16}/> Način plačila:</span>
-                         <span className="text-sm text-brand-brown">{checkoutData.nacinPlacila === 'povzetje' ? 'Po povzetju' : 'Nakazilo (UPN QR)'}</span>
+                         <span className="text-sm text-brand-brown">Nakazilo (UPN QR)</span>
                       </div>
                     </div>
                     
@@ -773,7 +767,7 @@ export default function App() {
                         </div>
                         <div className="flex justify-between">
                           <span>Dostava:</span>
-                          <span>{cartShippingCost > 0 ? `${cartShippingCost.toFixed(2)} €` : 'Brezplačno'}</span>
+                          <span>{cartShippingCost > 0 ? `${cartShippingCost.toFixed(2)} € (${cartWeight.toFixed(1).replace('.', ',')} kg)` : 'Brezplačno'}</span>
                         </div>
                         {cartCodFee > 0 && (
                           <div className="flex justify-between">
@@ -950,20 +944,16 @@ export default function App() {
               <div>
                 <h4 className="font-bold text-brand-olive mb-2 text-lg">Dostava</h4>
                 <p className="text-gray-600 mb-1">Dostava v 1-3 delovnih dneh</p>
-                <p className="font-medium text-brand-brown bg-brand-light p-3 rounded-xl border border-brand-beige">Brezplačna dostava za naročila nad 49 €<br/><span className="text-sm font-normal text-gray-500">(sicer Dostava: 3,90 €)</span></p>
+                <div className="font-medium text-brand-brown bg-brand-light p-3 rounded-xl border border-brand-beige">Brezplačna dostava za naročila nad {BREZPLACNA_NAD} €
+                  <p className="text-sm font-normal text-gray-500 mt-1">Sicer po ceniku Pošte Slovenije glede na težo paketa:</p>
+                  <ul className="text-sm font-normal text-gray-600 mt-1 grid grid-cols-2 gap-x-4">{CENIK_POSTNINE.map(([m, c], i) => <li key={m}>{i ? `${CENIK_POSTNINE[i - 1][0]}–${m}` : `do ${m}`} kg: {c.toFixed(2).replace('.', ',')} €</li>)}</ul>
+                </div>
                 <p className="text-sm text-gray-500 mt-2 flex items-center gap-2"><Truck size={16}/> Dostavo izvaja Pošta Slovenije</p>
               </div>
 
               <div>
                 <h4 className="font-bold text-brand-olive mb-2 text-lg">Načini plačila</h4>
                 <ul className="space-y-3">
-                  <li className="flex items-start gap-3">
-                    <div className="bg-brand-olive/10 p-2 rounded-full mt-1 shrink-0"><CheckCircle size={16} className="text-brand-olive"/></div>
-                    <div>
-                      <span className="font-medium text-brand-brown">Po povzetju</span>
-                      <p className="text-sm text-gray-500">Gotovina ali kartica ob prevzemu (+ 1,50 € provizija)</p>
-                    </div>
-                  </li>
                   <li className="flex items-start gap-3">
                     <div className="bg-brand-olive/10 p-2 rounded-full mt-1 shrink-0"><CheckCircle size={16} className="text-brand-olive"/></div>
                     <div>

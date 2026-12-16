@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { SELLER } from './LegalPage';
 import { upnString, upnQrSvg } from '../lib/upn';
+import { prenesiRacun } from '../lib/racun';
 
 export const STATUS: Record<string, [string, string]> = {
   novo: ['Prejeto', 'bg-amber-100 text-amber-800'],
@@ -42,6 +43,15 @@ function OrderCard({ o, admin, onChange }: { o: any; admin?: boolean; onChange?:
   const [s, cls] = STATUS[o.status] || STATUS.novo;
   const setStatus = async (status: string) => {
     setBusy(true);
+    if (status === 'placano' && !o.racun_st) {
+      if (!confirm(`Potrdiš, da je plačilo ${eur(o.skupaj)} za ${o.stevilka} prispelo? Izda se račun.`)) { setBusy(false); return; }
+      const { data, error } = await supabase.rpc('izdaj_racun', { p_id: o.id });
+      setBusy(false);
+      if (error) { alert('Napaka: ' + error.message); return; }
+      onChange?.();
+      try { await prenesiRacun(data); } catch { }
+      return;
+    }
     const { error } = await supabase.from('narocila').update({ status }).eq('id', o.id);
     setBusy(false);
     if (error) alert('Napaka: ' + error.message); else onChange?.();
@@ -53,7 +63,7 @@ function OrderCard({ o, admin, onChange }: { o: any; admin?: boolean; onChange?:
         <span className="text-sm text-gray-500">{dat(o.ustvarjeno)}</span>
         {admin && <span className="text-sm text-brand-brown">{o.ime}</span>}
         <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${cls}`}>{s}</span>
-        <span className="text-xs text-gray-500">{o.nacin_placila === 'nakazilo' ? 'Nakazilo' : 'Po povzetju'}</span>
+        {o.racun_st ? <span className="text-xs text-gray-500">Račun {o.racun_st}</span> : null}
         <span className="ml-auto font-bold text-brand-orange">{eur(o.skupaj)}</span>
         <span className="text-gray-400">{open ? '▲' : '▼'}</span>
       </button>
@@ -63,7 +73,7 @@ function OrderCard({ o, admin, onChange }: { o: any; admin?: boolean; onChange?:
             {o.postavke.map((p: any, i: number) => (
               <div key={i} className="flex justify-between gap-4"><span className="text-gray-600">{p.kolicina}× {p.ime}{admin && p.sifra ? <span className="text-gray-400"> · {p.sifra}</span> : null}</span><span className="shrink-0">{eur(p.znesek)}</span></div>
             ))}
-            <div className="flex justify-between text-gray-500 pt-2 border-t"><span>Dostava</span><span>{Number(o.dostava) ? eur(o.dostava) : 'Brezplačno'}</span></div>
+            <div className="flex justify-between text-gray-500 pt-2 border-t"><span>Dostava{o.dostava_opis ? <span className="text-xs"> · {o.dostava_opis}</span> : null}</span><span>{Number(o.dostava) ? eur(o.dostava) : 'Brezplačno'}</span></div>
             {Number(o.provizija) > 0 && <div className="flex justify-between text-gray-500"><span>Provizija povzetja</span><span>{eur(o.provizija)}</span></div>}
             <div className="flex justify-between font-bold text-brand-brown"><span>Skupaj</span><span>{eur(o.skupaj)}</span></div>
           </div>
@@ -72,6 +82,7 @@ function OrderCard({ o, admin, onChange }: { o: any; admin?: boolean; onChange?:
             {admin && <><br /><a className="text-brand-olive underline" href={`tel:${o.telefon}`}>{o.telefon}</a> · <a className="text-brand-olive underline" href={`mailto:${o.email}`}>{o.email}</a></>}
           </div>
           {o.nacin_placila === 'nakazilo' && o.status === 'novo' && !admin && <PaymentInfo o={o} />}
+          {o.racun_st && <button onClick={() => prenesiRacun(o)} className="bg-brand-olive text-white px-5 py-2.5 rounded-full text-sm font-medium">Prenesi račun {o.racun_st} (PDF)</button>}
           {admin && o.nacin_placila === 'nakazilo' && <p className="text-gray-500">Referenca za plačilo: <b className="font-mono">{o.referenca}</b></p>}
           {admin && (
             <div className="flex flex-wrap gap-2">

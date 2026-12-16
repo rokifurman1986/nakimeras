@@ -48,11 +48,11 @@ function Terms() {
       <P>Pogodba je sklenjena, ko vam po oddaji naročila potrdimo naročilo po e-pošti ali telefonu. Če izdelka ni na zalogi, vas obvestimo in se dogovorimo za zamenjavo, kasnejšo dobavo ali preklic naročila. Pogodbo hranimo v elektronski obliki; na zahtevo vam jo pošljemo.</P>
       <H>4. Plačilo</H>
       <L items={[
-        'Po povzetju (gotovina ali kartica ob prevzemu pri dostavljavcu), doplačilo 1,50 €.',
         `Z nakazilom na TRR ${SELLER.iban} (${SELLER.bank}) z referenco iz potrditve naročila. Po oddaji naročila prejmete podatke za plačilo in QR kodo za bančno aplikacijo. Blago odpošljemo po prejemu plačila. Če plačila ne prejmemo v 5 delovnih dneh, naročilo prekličemo.`,
+        'Po prejemu plačila izdamo račun v PDF obliki, ki je kupcu na voljo v »Moja naročila« (za prijavljene kupce) in ga na zahtevo pošljemo po e-pošti.',
       ]} />
       <H>5. Dostava</H>
-      <L items={['Dostava po Sloveniji s Pošto Slovenije, praviloma v 1–3 delovnih dneh po potrditvi naročila.', 'Stroški dostave so 3,90 €, za naročila nad 49 € je dostava brezplačna.', 'Ob prevzemu preverite, ali je paket nepoškodovan. Poškodbe nam sporočite čim prej, najbolje s fotografijo.']} />
+      <L items={['Dostava po Sloveniji s Pošto Slovenije, praviloma v 1–3 delovnih dneh po potrditvi naročila.', 'Poštnina se obračuna po veljavnem ceniku Pošte Slovenije glede na težo paketa (do 2 kg 7,24 €, do 5 kg 8,82 €, do 10 kg 10,66 €, do 15 kg 12,47 €, do 20 kg 14,16 €, do 25 kg 16,32 €, do 31,5 kg 18,61 €; težji paketi se razdelijo). Za naročila nad 79 € je dostava brezplačna. Točen znesek je prikazan v košarici pred oddajo naročila.', 'Ob prevzemu preverite, ali je paket nepoškodovan. Poškodbe nam sporočite čim prej, najbolje s fotografijo.']} />
       <H>6. Odstop od pogodbe (14 dni)</H>
       <P>Kot potrošnik lahko v 14 dneh od prevzema blaga brez navedbe razloga odstopite od pogodbe. Odstop nam sporočite po e-pošti na {SELLER.email} (npr. »Odstopam od pogodbe za naročilo št. … z dne …«). Blago vrnite najkasneje v 14 dneh od sporočila o odstopu na naslov prodajalca. Strošek vračila nosi kupec. Kupnino, vključno s prvotnimi stroški dostave, vrnemo najkasneje v 14 dneh od prejema sporočila o odstopu, vendar ne preden prejmemo vrnjeno blago.</P>
       <P>Pravica do odstopa ne velja za blago v zapečateni embalaži, ki je bila po dobavi odprta in ga iz zdravstvenih ali higienskih razlogov ni mogoče vrniti (odprta hrana in priboljški), ter za blago, ki se hitro pokvari ali mu poteče rok uporabe.</P>
